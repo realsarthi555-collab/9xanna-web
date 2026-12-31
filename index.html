@@ -1,0 +1,3743 @@
+<!doctype html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>9XANNA - User App v10 (GOA Live)</title>
+    <style>
+        :root {
+            --bg-main: #060911;
+            --bg-surface: #0d1322;
+            --bg-card: #121a2d;
+            --bg-elevated: #1a243d;
+            --gold-100: #fef9c3;
+            --gold-300: #fde047;
+            --gold-400: #facc15;
+            --gold-500: #f59e0b;
+            --gold-600: #d97706;
+            --border-gold: rgba(251, 191, 36, 0.32);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at top center, #111a30 0%, #060911 65%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: 36px;
+        }
+
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-140%) skewX(-22deg); }
+            100% { transform: translateX(260%) skewX(-22deg); }
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.28; }
+        }
+        @keyframes winCardPop {
+            0% { transform: scale(1) rotate(0deg); box-shadow: 0 0 18px rgba(253, 224, 71, 0.8); }
+            25% { transform: scale(1.13) rotate(-3deg); box-shadow: 0 0 42px rgba(253, 224, 71, 1), 0 0 70px rgba(245, 158, 11, 0.9); }
+            50% { transform: scale(1.16) rotate(3deg); box-shadow: 0 0 50px rgba(255, 255, 255, 1), 0 0 80px rgba(253, 224, 71, 1); }
+            75% { transform: scale(1.12) rotate(-2deg); box-shadow: 0 0 40px rgba(253, 224, 71, 0.95); }
+            100% { transform: scale(1.07) rotate(0deg); box-shadow: 0 0 32px rgba(253, 224, 71, 0.9); }
+        }
+        @keyframes scanHighlight {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1.04); }
+        }
+        .gold-card.scan-active {
+            border: 2.5px solid #38bdf8 !important;
+            background: linear-gradient(145deg, #1e3a8a 0%, #0f172a 65%, #1d4ed8 100%) !important;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.9), inset 0 0 12px rgba(125, 211, 252, 0.6) !important;
+            animation: scanHighlight 0.14s ease-in-out;
+            z-index: 3;
+        }
+        .gold-card.scan-active .card-num-text {
+            background: linear-gradient(180deg, #ffffff 10%, #7dd3fc 75%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-card.winner {
+            animation: winCardPop 0.55s ease-in-out infinite !important;
+            border: 3px solid #ffffff !important;
+            background: linear-gradient(145deg, #fef9c3 0%, #fde047 45%, #f59e0b 100%) !important;
+            z-index: 5;
+        }
+        .gold-card.winner::before {
+            content: "★ WIN ★";
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #090d16;
+            color: #fde047;
+            font-size: 9px;
+            font-weight: 950;
+            letter-spacing: 0.8px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            border: 1px solid #fde047;
+            z-index: 4;
+        }
+        .win-confetti-piece {
+            position: fixed;
+            z-index: 320;
+            width: 9px;
+            height: 14px;
+            border-radius: 3px;
+            pointer-events: none;
+            animation: confettiFall 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(95vh) rotate(720deg) scale(0.7); opacity: 0; }
+        }
+        .refer-box-drawer {
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(16, 185, 129, 0.16));
+            border: 1.5px solid rgba(253, 224, 71, 0.55);
+            border-radius: 14px;
+            padding: 12px;
+        }
+        .refer-code-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #080d18;
+            border: 1px dashed #fde047;
+            padding: 8px 10px;
+            border-radius: 9px;
+            margin-top: 8px;
+        }
+
+        /* ROYAL SPLASH SCREEN */
+        .splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at center, #1e2947 0%, #070b14 75%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            overflow: hidden;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+        .splash-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-rays {
+            position: absolute;
+            width: 640px;
+            height: 640px;
+            background: conic-gradient(from 0deg, transparent 0deg, rgba(250, 204, 21, 0.08) 15deg, transparent 30deg, rgba(250, 204, 21, 0.08) 45deg, transparent 60deg, rgba(250, 204, 21, 0.08) 75deg, transparent 90deg, rgba(250, 204, 21, 0.08) 105deg, transparent 120deg, rgba(250, 204, 21, 0.08) 135deg, transparent 150deg, rgba(250, 204, 21, 0.08) 165deg, transparent 180deg, rgba(250, 204, 21, 0.08) 195deg, transparent 210deg, rgba(250, 204, 21, 0.08) 225deg, transparent 240deg, rgba(250, 204, 21, 0.08) 255deg, transparent 270deg, rgba(250, 204, 21, 0.08) 285deg, transparent 300deg, rgba(250, 204, 21, 0.08) 315deg, transparent 330deg, rgba(250, 204, 21, 0.08) 345deg, transparent 360deg);
+            animation: spinSlow 18s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes spinSlow {
+            100% { transform: rotate(360deg); }
+        }
+        .splash-badge {
+            position: relative;
+            z-index: 2;
+            background: rgba(250, 204, 21, 0.14);
+            border: 1px solid rgba(253, 224, 71, 0.5);
+            color: #fde047;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .splash-logo {
+            position: relative;
+            z-index: 2;
+            font-size: 46px;
+            font-weight: 950;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            text-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+        }
+        .splash-logo span {
+            font-size: 62px;
+            background: linear-gradient(180deg, #ffffff 10%, #fde047 60%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            animation: bigNineXDance 1.4s ease-in-out infinite;
+        }
+        .splash-coins-showcase {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 22px 0 18px;
+        }
+        .splash-coin {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fef9c3, #facc15 55%, #b45309 100%);
+            border: 3px solid #ffffff;
+            box-shadow: 0 8px 22px rgba(245, 158, 11, 0.65), inset 0 0 8px rgba(120, 53, 15, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 950;
+            color: #451a03;
+            animation: coinFloat 1.8s ease-in-out infinite;
+        }
+        .splash-coin:nth-child(2) {
+            width: 72px;
+            height: 72px;
+            font-size: 32px;
+            animation-delay: 0.25s;
+        }
+        .splash-coin:nth-child(3) {
+            animation-delay: 0.5s;
+        }
+        @keyframes coinFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.06); }
+        }
+        .splash-money-tag {
+            position: relative;
+            z-index: 2;
+            font-size: 16px;
+            font-weight: 900;
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            padding: 8px 18px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+        .splash-loader-wrap {
+            position: relative;
+            z-index: 2;
+            width: 240px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .splash-loader-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #fde047, #f59e0b);
+            border-radius: 999px;
+            transition: width 0.12s linear;
+        }
+        .splash-enter-btn {
+            position: relative;
+            z-index: 2;
+            padding: 14px 30px;
+            border-radius: 14px;
+            border: 2px solid #ffffff;
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+            color: #090d16;
+            font-size: 16px;
+            font-weight: 950;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(245, 158, 11, 0.55);
+            animation: pulseEnter 1.4s ease-in-out infinite;
+        }
+        @keyframes pulseEnter {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* LAST 10 SECONDS BIG CENTER TIMER POP OVERLAY (Inside Number Grid Only) */
+        .number-grid-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+        }
+        .countdown-pop-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 40;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .countdown-pop-overlay.active {
+            opacity: 1;
+        }
+        .countdown-pop-circle {
+            width: 168px;
+            height: 168px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(127, 29, 29, 0.92) 0%, rgba(15, 23, 42, 0.95) 75%);
+            border: 4px solid #fde047;
+            box-shadow: 0 0 45px rgba(239, 68, 68, 0.85), 0 0 80px rgba(250, 204, 21, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .countdown-pop-num {
+            font-size: 86px;
+            font-weight: 950;
+            line-height: 1;
+            background: linear-gradient(180deg, #ffffff 15%, #fde047 65%, #ef4444 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .countdown-pop-label {
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: #fca5a5;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        @keyframes popBeat {
+            0% { transform: scale(0.55); opacity: 0.4; }
+            45% { transform: scale(1.18); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-beat-anim {
+            animation: popBeat 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* FLYING COINS TO WALLET ANIMATION */
+        .flying-coin {
+            position: fixed;
+            z-index: 480;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fef9c3, #facc15 55%, #b45309 100%);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 16px rgba(253, 224, 71, 0.95);
+            color: #451a03;
+            font-size: 17px;
+            font-weight: 950;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+        }
+        @keyframes walletHitGlow {
+            0% { transform: scale(1); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55); }
+            40% { transform: scale(1.04); box-shadow: 0 0 38px rgba(16, 185, 129, 0.95), 0 0 60px rgba(253, 224, 71, 0.75); border-color: #fde047; }
+            100% { transform: scale(1); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55); }
+        }
+        .wallet-win-pulse {
+            animation: walletHitGlow 0.65s ease;
+        }
+
+        /* Congrats Winning Number Banner */
+        .win-banner-popup {
+            position: fixed;
+            top: 84px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.82);
+            z-index: 270;
+            pointer-events: none;
+            opacity: 0;
+            background: linear-gradient(145deg, #1b243b 0%, #0d1322 65%, #241907 100%);
+            border: 2.5px solid #fde047;
+            border-radius: 22px;
+            padding: 16px 28px;
+            text-align: center;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78), 0 0 30px rgba(253, 224, 71, 0.55);
+            transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            max-width: 92vw;
+        }
+        .win-banner-popup.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1.04);
+        }
+        .congrats-main-text {
+            font-size: 30px;
+            font-weight: 950;
+            letter-spacing: 0.5px;
+            background: linear-gradient(180deg, #ffffff 10%, #fde047 65%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 2px;
+        }
+
+        @keyframes depositReminderCycle {
+            0% {
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45), 0 0 0 0 rgba(16, 185, 129, 0.65);
+                transform: translateY(0) scale(1);
+            }
+            33% {
+                background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+                box-shadow: 0 8px 22px rgba(245, 158, 11, 0.55), 0 0 0 4px rgba(250, 204, 21, 0.25);
+                transform: translateY(-1.5px) scale(1.02);
+            }
+            66% {
+                background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+                box-shadow: 0 8px 22px rgba(6, 182, 212, 0.55), 0 0 0 4px rgba(56, 189, 248, 0.25);
+                transform: translateY(-1px) scale(1.015);
+            }
+            100% {
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45), 0 0 0 0 rgba(16, 185, 129, 0.65);
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes bigNineXDance {
+            0%, 100% {
+                transform: scale(1) rotate(-2deg);
+                color: #fef08a;
+                text-shadow: 0 0 12px rgba(250, 204, 21, 0.8), 0 0 24px rgba(245, 158, 11, 0.55);
+            }
+            50% {
+                transform: scale(1.18) rotate(3deg);
+                color: #ffffff;
+                text-shadow: 0 0 18px rgba(253, 224, 71, 1), 0 0 32px rgba(234, 179, 8, 0.85);
+            }
+        }
+
+        /* APP PIN LOCK SCREEN */
+        .app-pin-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            background: radial-gradient(circle at top center, #15213d 0%, #060911 72%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .app-pin-gate.hidden { display: none; }
+        .pin-gate-card {
+            width: 100%;
+            max-width: 390px;
+            background: linear-gradient(180deg, #151e33 0%, #0d1322 100%);
+            border: 1.5px solid var(--border-gold);
+            border-radius: 22px;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+        }
+        .pin-dots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 18px 0;
+        }
+        .pin-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid var(--gold-400);
+            background: transparent;
+            transition: all 0.15s ease;
+        }
+        .pin-dot.filled {
+            background: var(--gold-300);
+            box-shadow: 0 0 12px rgba(253, 224, 71, 0.85);
+        }
+        .pin-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+        .pin-key-btn {
+            height: 54px;
+            border-radius: 14px;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            background: #0a101d;
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .pin-key-btn:active {
+            background: linear-gradient(135deg, #fde047, #d97706);
+            color: #090d16;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: rgba(10, 15, 28, 0.94);
+            backdrop-filter: blur(14px);
+            border-bottom: 1.5px solid var(--border-gold);
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            position: sticky;
+            top: 0;
+            z-index: 120;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
+        }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .brand-title {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            color: #ffffff;
+            display: flex;
+            align-items: baseline;
+            gap: 2px;
+            white-space: nowrap;
+        }
+        .brand-title span.gold {
+            font-size: 28px;
+            background: linear-gradient(180deg, #ffffff 10%, #fde047 60%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            animation: bigNineXDance 1.5s ease-in-out infinite;
+        }
+        .brand-title span.anna {
+            color: #38bdf8;
+            font-weight: 950;
+        }
+        .goa-badge {
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+            white-space: nowrap;
+        }
+        .goa-badge::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ffffff;
+            animation: blink 1.2s infinite;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .nav-user-btn {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(217, 119, 6, 0.25));
+            border: 1.5px solid var(--gold-400);
+            color: var(--gold-100);
+            padding: 9px 12px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .nav-user-btn:hover { background: rgba(251, 191, 36, 0.32); }
+
+        .hamburger-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1.5px solid var(--gold-400);
+            display: inline-flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .hamburger-line {
+            width: 22px;
+            height: 3px;
+            border-radius: 999px;
+            background: var(--gold-300);
+        }
+
+        @media (max-width: 390px) {
+            .navbar { padding: 10px 8px; gap: 5px; }
+            .brand-title { font-size: 18px; }
+            .brand-title span.gold { font-size: 22px; }
+            .goa-badge { font-size: 9.5px; padding: 3px 7px; }
+            .nav-user-btn { padding: 8px 9px; font-size: 11.5px; }
+            .hamburger-btn { width: 38px; height: 38px; }
+            .hamburger-line { width: 19px; }
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1140px;
+            margin: 14px auto 0;
+            padding: 0 12px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        @media (min-width: 960px) {
+            .app-shell {
+                grid-template-columns: 1.2fr 1fr;
+                align-items: start;
+                padding: 0 18px;
+                gap: 20px;
+            }
+        }
+        .col-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .vip-wallet-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            padding: 18px;
+            background: linear-gradient(135deg, #1b2234 0%, #0f1523 55%, #1c160c 100%);
+            border: 1.5px solid rgba(251, 191, 36, 0.45);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 224, 71, 0.3);
+        }
+        .wallet-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .wallet-tier-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--gold-300);
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+        .wallet-user-id {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+        .wallet-balance-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 6px 0 14px;
+        }
+        .wallet-main-amount {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            background: linear-gradient(180deg, #ffffff 15%, #fde047 65%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-variant-numeric: tabular-nums;
+        }
+        .wallet-eye-btn {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e2e8f0;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .wallet-quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .wallet-action-btn {
+            padding: 12px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: none;
+            transition: transform 0.16s ease, filter 0.16s ease;
+        }
+        .wallet-action-btn:active { transform: scale(0.97); }
+        .btn-gold-deposit {
+            position: relative;
+            overflow: hidden;
+            color: #ffffff;
+            animation: depositReminderCycle 3.2s ease-in-out infinite;
+        }
+        .btn-gold-deposit::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            animation: shimmerSweep 2.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .btn-gold-deposit:hover {
+            animation-play-state: paused;
+            filter: brightness(1.08);
+        }
+        .btn-gold-withdraw {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+            color: #090d16;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+        }
+
+        .telegram-help-bar {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(37, 99, 235, 0.22));
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            text-decoration: none;
+            color: #e0f2fe;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .telegram-help-bar:hover {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.26), rgba(37, 99, 235, 0.32));
+        }
+        .tg-pill {
+            background: #0284c7;
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .arena-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        }
+        .round-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            gap: 8px;
+        }
+        .period-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .period-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+            animation: blink 1.2s infinite;
+        }
+        .live-dot.locked { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+        .round-id {
+            font-size: 17px;
+            font-weight: 900;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+        }
+        .timer-box { text-align: right; flex-shrink: 0; }
+        .timer-digits {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 24px;
+            font-weight: 900;
+            color: #fde047;
+            background: #070b14;
+            padding: 4px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            letter-spacing: 1.5px;
+            font-variant-numeric: tabular-nums;
+            transition: transform 0.2s ease, font-size 0.2s ease, background 0.2s ease;
+        }
+        .timer-digits.warning {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .number-grid-3331 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto;
+        }
+        .gold-card {
+            position: relative;
+            overflow: hidden;
+            height: 88px;
+            border-radius: 16px;
+            background: linear-gradient(155deg, #1d2538 0%, #0d121e 60%, #19140a 100%);
+            border: 1.5px solid rgba(251, 191, 36, 0.45);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(254, 240, 138, 0.28);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .gold-card:nth-child(10) { grid-column: 2; }
+        .gold-card::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 45%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.22), transparent);
+            transform: translateX(-160%) skewX(-22deg);
+            pointer-events: none;
+        }
+        .gold-card:hover::after { animation: shimmerSweep 0.75s ease forwards; }
+        .gold-card.selected {
+            background: linear-gradient(145deg, #fef08a 0%, #f59e0b 52%, #b45309 100%);
+            border: 2px solid #ffffff;
+            transform: scale(1.04);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.45), 0 12px 24px rgba(245, 158, 11, 0.45);
+        }
+
+        .card-multiplier {
+            position: absolute;
+            top: 5px;
+            right: 6px;
+            font-size: 13px;
+            font-weight: 950;
+            letter-spacing: 0.3px;
+            color: #fef08a;
+            background: rgba(245, 158, 11, 0.24);
+            border: 1px solid rgba(253, 224, 71, 0.65);
+            padding: 2px 7px;
+            border-radius: 7px;
+            display: none;
+            animation: bigNineXDance 1.6s ease-in-out infinite;
+        }
+        .gold-card.has-bet .card-multiplier { display: inline-block; }
+        .gold-card.selected .card-multiplier,
+        .gold-card.winner .card-multiplier {
+            background: rgba(9, 13, 22, 0.85);
+            color: #fde047;
+            border-color: transparent;
+        }
+        .card-num-text {
+            font-size: 36px;
+            font-weight: 950;
+            line-height: 1;
+            background: linear-gradient(180deg, #ffffff 10%, #fde047 65%, #d97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-card.selected .card-num-text,
+        .gold-card.winner .card-num-text {
+            background: none;
+            -webkit-text-fill-color: #090d16;
+            color: #090d16;
+        }
+        .card-active-bet {
+            position: absolute;
+            bottom: 5px;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: #10b981;
+            color: #ffffff;
+            display: none;
+        }
+        .gold-card.has-bet .card-active-bet { display: inline-block; }
+        .gold-card.has-bet .card-num-text { transform: translateY(-5px); }
+
+        @media (max-width: 380px) {
+            .number-grid-3331 { gap: 8px; }
+            .gold-card { height: 76px; border-radius: 14px; }
+            .card-num-text { font-size: 32px; }
+        }
+
+        .chip-selector-wrapper { width: 100%; max-width: 460px; margin: 14px auto 0; }
+        .chip-strip-row { display: flex; align-items: center; gap: 4px; }
+        .chip-nav-btn {
+            width: 24px; height: 44px; border: none; background: transparent;
+            color: var(--gold-400); font-size: 20px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+        }
+        .chip-scroll-viewport {
+            flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; scroll-behavior: smooth;
+        }
+        .chip-scroll-viewport::-webkit-scrollbar { display: none; }
+        .chip-track { display: flex; align-items: center; gap: 8px; width: max-content; }
+        .casino-chip {
+            --chip-bg: #1e293b; --chip-ring: #fbbf24; --chip-text: #fde047;
+            position: relative; width: 46px; height: 46px; border-radius: 50%;
+            border: 2.5px solid var(--chip-ring);
+            background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.16), transparent 60%), var(--chip-bg);
+            color: var(--chip-text); font-size: 11px; font-weight: 900;
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0;
+        }
+        .casino-chip::before {
+            content: ""; position: absolute; inset: 3px; border-radius: 50%;
+            border: 1.5px dashed rgba(255,255,255,0.65);
+        }
+        .casino-chip.active-chip {
+            transform: scale(1.08);
+            box-shadow: 0 0 0 2.5px #fde047, 0 0 14px rgba(251, 191, 36, 0.7);
+        }
+        .chip-10 { --chip-bg: #18201d; --chip-ring: #eab308; --chip-text: #facc15; }
+        .chip-20 { --chip-bg: #14532d; --chip-ring: #4ade80; --chip-text: #ffffff; }
+        .chip-50 { --chip-bg: #701a75; --chip-ring: #f472b6; --chip-text: #ffffff; }
+        .chip-100 { --chip-bg: #fef3c7; --chip-ring: #d97706; --chip-text: #090d16; }
+        .chip-300 { --chip-bg: #1e3a8a; --chip-ring: #60a5fa; --chip-text: #ffffff; }
+        .chip-500 { --chip-bg: #7f1d1d; --chip-ring: #f87171; --chip-text: #ffffff; }
+        .chip-1000 { --chip-bg: #134e4a; --chip-ring: #2dd4bf; --chip-text: #ffffff; }
+        .chip-5000 { --chip-bg: #7c2d12; --chip-ring: #fb923c; --chip-text: #ffffff; }
+        .chip-10000 { --chip-bg: #4c1d95; --chip-ring: #fde047; --chip-text: #fef08a; }
+
+        .bet-controls {
+            margin: 12px auto 0;
+            width: 100%;
+            max-width: 460px;
+            display: flex;
+            gap: 8px;
+        }
+        .bet-input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px 10px;
+            font-size: 16px;
+            background: #070b14;
+            color: #ffffff;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 800;
+            outline: none;
+        }
+        .place-bet-btn {
+            flex: 1.2;
+            padding: 12px 14px;
+            font-size: 15px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%);
+            color: #090d16;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.38);
+            white-space: nowrap;
+        }
+        .place-bet-btn:disabled { background: #334155; color: #94a3b8; box-shadow: none; cursor: not-allowed; }
+
+        .recent-ribbon {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .ribbon-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .ribbon-grid-10 {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+            width: 100%;
+        }
+        .gold-mini-ball {
+            aspect-ratio: 1 / 1;
+            max-width: 34px;
+            width: 100%;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #27324a, #0f1523);
+            border: 1.5px solid var(--gold-400);
+            color: var(--gold-300);
+            font-size: 12px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gold-mini-ball.latest {
+            background: linear-gradient(135deg, #fde047, #d97706);
+            color: #090d16;
+            border-color: #ffffff;
+        }
+
+        .panel-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+        }
+        .hub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .hub-title {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--gold-300);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .filter-pill {
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: #070b14;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .filter-pill.active {
+            background: rgba(251, 191, 36, 0.18);
+            border-color: var(--gold-400);
+            color: var(--gold-300);
+        }
+
+        .table-wrap {
+            max-height: 280px;
+            overflow-y: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: #080c16;
+        }
+        .pro-table { width: 100%; border-collapse: collapse; }
+        .pro-table th {
+            position: sticky; top: 0; background: #101728; color: var(--text-secondary);
+            font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 9px 8px;
+            text-align: left; border-bottom: 1px solid var(--border-subtle);
+            z-index: 2;
+        }
+        .pro-table td {
+            padding: 9px 8px; font-size: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-variant-numeric: tabular-nums;
+        }
+        .status-badge {
+            display: inline-block; padding: 3px 8px; border-radius: 999px;
+            font-size: 10px; font-weight: 800; text-transform: uppercase;
+        }
+        .status-won { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .status-lost { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .status-pending { background: rgba(251, 191, 36, 0.16); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.35); }
+        .empty-state { text-align: center; padding: 22px 12px; color: var(--text-secondary); font-size: 12px; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.86);
+            backdrop-filter: blur(7px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 220;
+            padding: 14px;
+            overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: linear-gradient(180deg, #151e33 0%, #0d1322 100%);
+            border: 1.5px solid var(--border-gold);
+            width: 100%;
+            max-width: 430px;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.85);
+            margin: auto;
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .modal-head h3 {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--gold-300);
+        }
+        .modal-close-x {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(255,255,255,0.06);
+            color: #e2e8f0;
+            font-size: 22px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-label {
+            font-size: 11px; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 0.6px; color: var(--gold-400); margin-bottom: 8px; display: block;
+        }
+        .preset-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px;
+        }
+        .preset-btn {
+            padding: 9px 4px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #070b14; color: #e2e8f0; font-size: 12px; font-weight: 800; cursor: pointer;
+        }
+        .preset-btn.active {
+            background: linear-gradient(135deg, #fde047, #d97706);
+            color: #090d16; border-color: #ffffff;
+        }
+        .bonus-banner-box {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(245, 158, 11, 0.18));
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #ecfdf5;
+        }
+        .bonus-slab-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 6px;
+        }
+        .slab-tag {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 6px;
+            background: rgba(9, 13, 22, 0.7);
+            color: #fde047;
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+        .qr-upi-flex {
+            display: flex; align-items: center; gap: 12px;
+            background: #080d18; border: 1px solid rgba(251, 191, 36, 0.28);
+            border-radius: 14px; padding: 12px; margin-bottom: 14px;
+        }
+        @media (max-width: 400px) { .qr-upi-flex { flex-direction: column; text-align: center; } }
+        .qr-box-white { background: #ffffff; padding: 8px; border-radius: 10px; flex-shrink: 0; }
+        .qr-box-white svg, .qr-box-white img { width: 112px; height: 112px; display: block; object-fit: contain; }
+        .upi-details-col { flex: 1; min-width: 0; width: 100%; }
+        .upi-pill-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            background: #111827; border: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 7px 10px; border-radius: 8px; margin-bottom: 8px;
+        }
+        .upi-text { font-size: 12px; font-weight: 800; color: var(--gold-300); overflow: hidden; text-overflow: ellipsis; }
+        .mini-action-btn {
+            background: rgba(251, 191, 36, 0.18); border: 1px solid rgba(251, 191, 36, 0.45);
+            color: var(--gold-300); padding: 5px 9px; border-radius: 6px;
+            font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+        }
+        .upi-app-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+        .upi-app-chip {
+            padding: 8px 4px; border-radius: 8px; background: var(--bg-elevated);
+            border: 1px solid rgba(255, 255, 255, 0.12); color: #ffffff;
+            font-size: 11px; font-weight: 800; text-align: center; text-decoration: none;
+        }
+        .bank-transfer-box {
+            background: #080d18;
+            border: 1.5px solid rgba(251, 191, 36, 0.45);
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 14px;
+        }
+        .bank-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 12px;
+        }
+        .bank-row:last-child { border-bottom: none; }
+        .bank-k { color: var(--text-secondary); font-weight: 700; }
+        .bank-v { color: var(--gold-300); font-weight: 900; display: flex; align-items: center; gap: 6px; }
+        .field-group { margin-bottom: 12px; }
+        .field-group label {
+            display: block; font-size: 11px; font-weight: 700; color: var(--text-secondary);
+            margin-bottom: 5px; text-transform: uppercase;
+        }
+        .pro-input {
+            width: 100%; padding: 11px 12px; background: #070b14;
+            border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
+            color: #ffffff; font-size: 14px; font-weight: 700; outline: none;
+        }
+        .pro-input:focus { border-color: var(--gold-400); }
+        .pro-submit-btn {
+            width: 100%; padding: 13px; border: none; border-radius: 12px;
+            font-size: 15px; font-weight: 900; cursor: pointer;
+        }
+        .otp-inline-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .otp-live-pill {
+            margin-top: 6px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+            font-size: 12px;
+            font-weight: 800;
+            display: none;
+        }
+
+        .drawer-backdrop {
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px);
+            z-index: 150; display: none;
+        }
+        .drawer-backdrop.active { display: block; }
+        .side-drawer {
+            position: fixed; top: 0; right: -340px; width: 100%; max-width: 310px; height: 100vh;
+            background: #0e1424; border-left: 1.5px solid var(--border-gold);
+            z-index: 160; padding: 20px; display: flex; flex-direction: column; gap: 10px;
+            overflow-y: auto; transition: right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .side-drawer.open { right: 0; }
+        .drawer-btn {
+            width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-subtle);
+            background: var(--bg-elevated); color: #ffffff; font-size: 13px; font-weight: 800;
+            cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between;
+            text-decoration: none;
+        }
+
+        .toast {
+            position: fixed; bottom: 18px; left: 14px; right: 14px; max-width: 420px; margin: 0 auto;
+            padding: 12px 16px; border-radius: 12px; font-weight: 800; font-size: 13px;
+            text-align: center; display: none; z-index: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+        }
+        .toast.info { display: block; background: #0f172a; border: 1px solid #38bdf8; color: #7dd3fc; }
+        .toast.success { display: block; background: #064e3b; border: 1px solid #10b981; color: #6ee7b7; }
+        .toast.error { display: block; background: #450a0a; border: 1px solid #ef4444; color: #fca5a5; }
+    </style>
+</head>
+<body>
+    <!-- ROYAL MUSIC & REAL MONEY SPLASH SCREEN -->
+    <div class="splash-screen" id="splashScreen" onclick="enterAppWithMusic()">
+        <div class="splash-rays"></div>
+        <div class="splash-badge">&#9733; GOA LIVE ROYAL CASINO &#9733;</div>
+        <div class="splash-logo"><span>9X</span><span style="color:#38bdf8;-webkit-text-fill-color:#38bdf8;">ANNA</span></div>
+        <div class="splash-coins-showcase">
+            <div class="splash-coin">₹</div>
+            <div class="splash-coin">9X</div>
+            <div class="splash-coin">₹</div>
+        </div>
+        <div class="splash-money-tag">100% Real Money • Instant 9X Payout</div>
+        <div class="splash-loader-wrap">
+            <div class="splash-loader-bar" id="splashLoaderBar"></div>
+        </div>
+        <button type="button" class="splash-enter-btn" onclick="enterAppWithMusic(event)">&#127925; Tap to Play &amp; Enter</button>
+    </div>
+
+    <!-- APP PIN LOCK SCREEN -->
+    <div class="app-pin-gate hidden" id="appPinGate">
+        <div class="pin-gate-card">
+            <div style="font-size:11px; font-weight:900; letter-spacing:1px; color:var(--gold-400); text-transform:uppercase;">9XANNA SECURITY</div>
+            <h2 style="font-size:20px; color:#fff; margin-top:4px;">Enter 4-Digit App PIN</h2>
+            <p id="pinGateSub" style="font-size:12px; color:var(--text-secondary); margin-top:4px;">App unlock karne ke liye apna 4-digit PIN daalein</p>
+            <div class="pin-dots" id="pinDotsWrap">
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+            </div>
+            <div class="pin-keypad">
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('1')">1</button>
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('2')">2</button>
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('3')">3</button>
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('4')">4</button>
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('5')">5</button>
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('6')">6</button>
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('7')">7</button>
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('8')">8</button>
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('9')">9</button>
+                <button type="button" class="pin-key-btn" style="font-size:13px; color:#fca5a5;" onclick="clearPinInput()">Clear</button>
+                <button type="button" class="pin-key-btn" onclick="pressPinKey('0')">0</button>
+                <button type="button" class="pin-key-btn" style="font-size:14px; color:#fde047;" onclick="backspacePinInput()">&#9003;</button>
+            </div>
+            <button type="button" onclick="forgotPinReset()" style="margin-top:16px; background:none; border:none; color:#7dd3fc; font-size:12px; font-weight:800; cursor:pointer; text-decoration:underline;">Forgot PIN? Re-Login Karein</button>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <div class="brand-title"><span class="gold">9X</span><span class="anna">ANNA</span></div>
+            <span class="goa-badge">GOA Live</span>
+        </div>
+        <div class="nav-right">
+            <button type="button" class="nav-user-btn" id="navAuthBtn" onclick="openAuthModal('login')">Login / Join</button>
+            <button type="button" class="hamburger-btn" aria-label="Open Menu" onclick="toggleDrawer(true)">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Side Menu Bar (Drawer) -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+    <aside class="side-drawer" id="sideDrawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:12px;">
+            <strong style="color:var(--gold-300); font-size:17px;">9XANNA Menu</strong>
+            <button onclick="toggleDrawer(false)" style="background:none; border:none; color:#94a3b8; font-size:26px; cursor:pointer;">&times;</button>
+        </div>
+        <div style="background:#161e31; padding:14px; border-radius:14px; border:1px solid var(--border-gold);">
+            <div style="font-size:11px; color:var(--text-secondary); font-weight:700;">PLAYER ACCOUNT</div>
+            <div id="drawerUserName" style="font-size:16px; font-weight:900; color:#fff; margin-top:2px;">Guest Player</div>
+            <div style="font-size:13px; font-weight:800; color:var(--gold-300); margin-top:6px;">Balance: <span id="drawerBalanceText">₹0</span></div>
+        </div>
+        <div class="refer-box-drawer" id="drawerReferBox" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11px; font-weight:900; color:#fde047; text-transform:uppercase; letter-spacing:0.5px;">&#127873; Refer &amp; Earn ₹100</span>
+                <span style="font-size:10px; font-weight:800; color:#34d399;">Dono ko ₹100!</span>
+            </div>
+            <div style="font-size:11px; color:#e2e8f0; margin-top:4px; line-height:1.35;">Apna Refer Code share karein — Naye user ke Sign Up par aapko <strong>₹100</strong> aur unko bhi <strong>₹100</strong> milenge!</div>
+            <div class="refer-code-pill">
+                <strong id="drawerReferCodeText" style="color:#fde047; font-size:14px; letter-spacing:1px;">9XA0000</strong>
+                <div style="display:flex; gap:5px;">
+                    <button type="button" class="mini-action-btn" id="copyReferBtn" onclick="copyReferCode()">Copy</button>
+                    <button type="button" class="mini-action-btn" style="background:rgba(16,185,129,0.22); border-color:#34d399; color:#6ee7b7;" onclick="shareReferCode()">Share</button>
+                </div>
+            </div>
+            <div style="font-size:11px; color:#94a3b8; margin-top:6px; display:flex; justify-content:space-between;">
+                <span>Total Referrals: <strong id="drawerReferCount" style="color:#fff;">0</strong></span>
+                <span>Earned: <strong id="drawerReferEarned" style="color:#34d399;">₹0</strong></span>
+            </div>
+        </div>
+        <button class="drawer-btn" style="background:linear-gradient(135deg,#10b981,#059669); border:none;" onclick="openModalFromDrawer('depositModal')">
+            <span>+ Deposit Funds</span> <span>&#8250;</span>
+        </button>
+        <button class="drawer-btn" style="background:linear-gradient(135deg,#fde047,#d97706); color:#090d16; border:none;" onclick="openModalFromDrawer('withdrawModal')">
+            <span>Withdraw Funds</span> <span>&#8250;</span>
+        </button>
+        <a href="https://t.me/Jiobooks" target="_blank" rel="noopener" class="drawer-btn" style="background:linear-gradient(135deg,#0284c7,#1d4ed8); border:none;">
+            <span>24*7 Help Center (Telegram)</span> <span>&#8250;</span>
+        </a>
+        <button class="drawer-btn" id="drawerChangePassBtn" style="display:none;" onclick="openModalFromDrawer('securityModal')">
+            <span>Change Password &amp; App PIN</span> <span>&#8250;</span>
+        </button>
+        <button class="drawer-btn" onclick="toggleDrawer(false); jumpToSection('betSummarySection', 'past');">
+            <span>My Bet Summary</span> <span>&#8250;</span>
+        </button>
+        <button class="drawer-btn" onclick="toggleDrawer(false); jumpToSection('historySection', 'results');">
+            <span>GOA Live Results</span> <span>&#8250;</span>
+        </button>
+        <button class="drawer-btn" id="drawerTxnHistoryBtn" onclick="toggleDrawer(false); jumpToSection('historySection', 'txns');">
+            <span>Deposit / Withdraw History</span> <span>&#8250;</span>
+        </button>
+        <button class="drawer-btn" id="drawerLoginBtn" style="background:linear-gradient(135deg,#2563eb,#1d4ed8); border:none;" onclick="openModalFromDrawer('authModal')">
+            <span>Login / Sign Up</span> <span>&#8250;</span>
+        </button>
+        <button class="drawer-btn" id="drawerLogoutBtn" style="background:rgba(239,68,68,0.18); border-color:rgba(239,68,68,0.45); color:#fca5a5; display:none;" onclick="logoutUser()">
+            <span>Logout Account</span> <span>&#8250;</span>
+        </button>
+    </aside>
+
+    <!-- Main Responsive Layout -->
+    <main class="app-shell">
+        <div class="col-stack">
+            <section class="vip-wallet-card" id="vipWalletCard">
+                <div class="wallet-top-row">
+                    <span class="wallet-tier-tag">&#9733; ROYAL VIP WALLET</span>
+                    <span class="wallet-user-id" id="walletUserLabel">ID: GUEST</span>
+                </div>
+                <div class="wallet-balance-row">
+                    <div>
+                        <div id="balanceLabelText" style="font-size:11px; color:var(--text-secondary); font-weight:700; text-transform:uppercase; letter-spacing:0.6px;">Demo Available Balance</div>
+                        <div class="wallet-main-amount" id="vipWalletAmount">₹0</div>
+                    </div>
+                    <button type="button" class="wallet-eye-btn" id="toggleBalanceBtn" onclick="toggleBalanceVisibility()">Hide</button>
+                </div>
+                <div class="wallet-quick-actions">
+                    <button type="button" class="wallet-action-btn btn-gold-deposit" onclick="openModal('depositModal')">+ Deposit</button>
+                    <button type="button" class="wallet-action-btn btn-gold-withdraw" onclick="openModal('withdrawModal')">Withdraw</button>
+                </div>
+                <a href="https://t.me/Jiobooks" target="_blank" rel="noopener" class="telegram-help-bar">
+                    <span>&#9993; 24*7 Help Center • t.me/Jiobooks</span>
+                    <span class="tg-pill">Chat on Telegram</span>
+                </a>
+            </section>
+
+            <section class="arena-card">
+                <div class="round-bar">
+                    <div class="period-wrap">
+                        <span class="period-label"><span class="live-dot" id="liveDot"></span> GOA Live</span>
+                        <span class="round-id" id="roundNumber">#20261215001</span>
+                    </div>
+                    <div class="timer-box">
+                        <div class="timer-digits" id="timerDisplay">01:00</div>
+                    </div>
+                </div>
+
+                <div class="number-grid-wrap">
+                    <div class="countdown-pop-overlay" id="countdownPopOverlay">
+                        <div class="countdown-pop-circle" id="countdownPopCircle">
+                            <div class="countdown-pop-num" id="countdownPopNum">10</div>
+                            <div class="countdown-pop-label">LAST SECONDS</div>
+                        </div>
+                    </div>
+                    <div class="number-grid-3331" id="boxContainer">
+                        <div class="gold-card" data-number="1"><span class="card-multiplier">9X</span><span class="card-num-text">1</span><span class="card-active-bet" id="betBadge-1">₹0</span></div>
+                        <div class="gold-card" data-number="2"><span class="card-multiplier">9X</span><span class="card-num-text">2</span><span class="card-active-bet" id="betBadge-2">₹0</span></div>
+                        <div class="gold-card" data-number="3"><span class="card-multiplier">9X</span><span class="card-num-text">3</span><span class="card-active-bet" id="betBadge-3">₹0</span></div>
+                        <div class="gold-card" data-number="4"><span class="card-multiplier">9X</span><span class="card-num-text">4</span><span class="card-active-bet" id="betBadge-4">₹0</span></div>
+                        <div class="gold-card" data-number="5"><span class="card-multiplier">9X</span><span class="card-num-text">5</span><span class="card-active-bet" id="betBadge-5">₹0</span></div>
+                        <div class="gold-card" data-number="6"><span class="card-multiplier">9X</span><span class="card-num-text">6</span><span class="card-active-bet" id="betBadge-6">₹0</span></div>
+                        <div class="gold-card" data-number="7"><span class="card-multiplier">9X</span><span class="card-num-text">7</span><span class="card-active-bet" id="betBadge-7">₹0</span></div>
+                        <div class="gold-card" data-number="8"><span class="card-multiplier">9X</span><span class="card-num-text">8</span><span class="card-active-bet" id="betBadge-8">₹0</span></div>
+                        <div class="gold-card" data-number="9"><span class="card-multiplier">9X</span><span class="card-num-text">9</span><span class="card-active-bet" id="betBadge-9">₹0</span></div>
+                        <div class="gold-card" data-number="0"><span class="card-multiplier">9X</span><span class="card-num-text">0</span><span class="card-active-bet" id="betBadge-0">₹0</span></div>
+                    </div>
+                </div>
+
+                <div class="chip-selector-wrapper">
+                    <div class="chip-strip-row">
+                        <button type="button" class="chip-nav-btn" onclick="scrollChipsBy(-140)">&#8249;</button>
+                        <div class="chip-scroll-viewport" id="chipScrollViewport">
+                            <div class="chip-track">
+                                <button type="button" class="casino-chip chip-10" onclick="selectChipAmount(10, this)">10</button>
+                                <button type="button" class="casino-chip chip-20" onclick="selectChipAmount(20, this)">20</button>
+                                <button type="button" class="casino-chip chip-50" onclick="selectChipAmount(50, this)">50</button>
+                                <button type="button" class="casino-chip chip-100" onclick="selectChipAmount(100, this)">100</button>
+                                <button type="button" class="casino-chip chip-300" onclick="selectChipAmount(300, this)">300</button>
+                                <button type="button" class="casino-chip chip-500" onclick="selectChipAmount(500, this)">500</button>
+                                <button type="button" class="casino-chip chip-1000" onclick="selectChipAmount(1000, this)">1K</button>
+                                <button type="button" class="casino-chip chip-5000" onclick="selectChipAmount(5000, this)">5K</button>
+                                <button type="button" class="casino-chip chip-10000" onclick="selectChipAmount(10000, this)">10K</button>
+                            </div>
+                        </div>
+                        <button type="button" class="chip-nav-btn" onclick="scrollChipsBy(140)">&#8250;</button>
+                    </div>
+                </div>
+
+                <div class="bet-controls">
+                    <input type="number" id="betAmount" class="bet-input" placeholder="Bet ₹10+" min="10" oninput="clearActiveChips()">
+                    <button type="button" class="place-bet-btn" id="placeBetBtn" onclick="placeBet()">Place Gold Bet</button>
+                </div>
+
+                <!-- Latest 10 Winning Numbers -->
+                <div class="recent-ribbon">
+                    <div class="ribbon-header" style="align-items:center;">
+                        <span>Latest 10 Winning Numbers</span>
+                    </div>
+                    <div class="ribbon-grid-10" id="recentRibbonTrack"></div>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-stack">
+            <section class="panel-card" id="betSummarySection">
+                <div class="hub-header">
+                    <span class="hub-title">Bet Summary</span>
+                    <div class="filter-pills">
+                        <button type="button" class="filter-pill active" id="tabActiveBets" onclick="switchBetSummaryTab('active')">Current Round</button>
+                        <button type="button" class="filter-pill" id="tabPastBets" onclick="switchBetSummaryTab('past')">My Bet Log</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="pro-table">
+                        <thead>
+                            <tr>
+                                <th>Round</th>
+                                <th>Card</th>
+                                <th>Bet</th>
+                                <th>Status</th>
+                                <th style="text-align:right;">Payout</th>
+                            </tr>
+                        </thead>
+                        <tbody id="betSummaryTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- History & Records (Time-wise All Past Rounds) -->
+            <section class="panel-card" id="historySection">
+                <div class="hub-header">
+                    <span class="hub-title">History &amp; Records</span>
+                    <div class="filter-pills">
+                        <button type="button" class="filter-pill active" id="histTabResults" onclick="switchHistoryTab('results')">GOA Time Results</button>
+                        <button type="button" class="filter-pill" id="histTabBets" onclick="switchHistoryTab('bets')">My Bets</button>
+                        <button type="button" class="filter-pill" id="histTabTxns" onclick="switchHistoryTab('txns')" style="display:none;">Transactions</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="pro-table">
+                        <thead id="historyTableHead"></thead>
+                        <tbody id="historyTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- DEDICATED DEPOSIT MODAL -->
+    <div class="modal-overlay" id="depositModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>+ Deposit Funds</h3>
+                <button type="button" class="modal-close-x" onclick="closeModal('depositModal')">&times;</button>
+            </div>
+
+            <span class="step-label">Step 1: Select Amount (₹500 – ₹5,000 UPI | ₹5,001+ Bank)</span>
+            <div class="preset-grid">
+                <button type="button" class="preset-btn active" data-amt="500" onclick="selectPresetAmount(500, this)">₹500</button>
+                <button type="button" class="preset-btn" data-amt="1000" onclick="selectPresetAmount(1000, this)">₹1,000</button>
+                <button type="button" class="preset-btn" data-amt="2500" onclick="selectPresetAmount(2500, this)">₹2,500</button>
+                <button type="button" class="preset-btn" data-amt="5000" onclick="selectPresetAmount(5000, this)">₹5,000</button>
+                <button type="button" class="preset-btn" data-amt="10000" onclick="selectPresetAmount(10000, this)">₹10,000</button>
+                <button type="button" class="preset-btn" data-amt="25000" onclick="selectPresetAmount(25000, this)">₹25,000</button>
+            </div>
+
+            <div class="bonus-banner-box">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span>Extra Deposit Bonus:</span>
+                    <strong id="depositBonusPreview" style="color:#34d399; font-size:13px;">+15% (₹75) • Total ₹575</strong>
+                </div>
+                <div class="bonus-slab-tags">
+                    <span class="slab-tag">₹500–₹1000: 15%</span>
+                    <span class="slab-tag">₹1100–₹2500: 20%</span>
+                    <span class="slab-tag">₹2600+: 25%</span>
+                </div>
+            </div>
+
+            <span class="step-label" id="paymentMethodStepLabel">Step 2: Pay via UPI / QR (₹500 – ₹5,000)</span>
+
+            <div class="qr-upi-flex" id="upiPaymentSection">
+                <div class="qr-box-white">
+                    <div id="qrDisplayContainer">
+                        <svg id="dynamicQrSvg" viewBox="0 0 210 210" xmlns="http://www.w3.org/2000/svg"></svg>
+                    </div>
+                    <div id="qrAmountCaption" style="color:#090d16; font-size:12px; font-weight:900; text-align:center; margin-top:4px;">₹500</div>
+                </div>
+                <div class="upi-details-col">
+                    <div class="upi-pill-row">
+                        <span class="upi-text" id="upiIdValue">melasarthi555@okicici</span>
+                        <button type="button" class="mini-action-btn" id="copyUpiBtn" onclick="copyTextValue(UPI_ID, 'copyUpiBtn')">Copy</button>
+                    </div>
+                    <button type="button" class="mini-action-btn" style="width:100%; padding:7px;" onclick="downloadQrImage()">Download QR PNG</button>
+                    <div class="upi-app-row">
+                        <a href="#" class="upi-app-chip" onclick="payViaUpiApp('phonepe', event)">PhonePe</a>
+                        <a href="#" class="upi-app-chip" onclick="payViaUpiApp('gpay', event)">GPay</a>
+                        <a href="#" class="upi-app-chip" onclick="payViaUpiApp('paytm', event)">Paytm</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bank-transfer-box" id="bankPaymentSection" style="display:none;">
+                <div style="font-size:11px; font-weight:900; color:#fde047; margin-bottom:6px; text-transform:uppercase;">
+                    &#127974; Bank Transfer Details (₹5,001 &amp; Above)
+                </div>
+                <div class="bank-row">
+                    <span class="bank-k">Account Name</span>
+                    <span class="bank-v"><span id="dispBankName">Mela Ram Sarthi</span></span>
+                </div>
+                <div class="bank-row">
+                    <span class="bank-k">Account No.</span>
+                    <span class="bank-v">
+                        <span id="dispBankAcc">37738790869</span>
+                        <button type="button" class="mini-action-btn" id="copyAccBtn" onclick="copyTextValue(BANK_DETAILS.accountNumber, 'copyAccBtn')">Copy</button>
+                    </span>
+                </div>
+                <div class="bank-row">
+                    <span class="bank-k">IFSC Code</span>
+                    <span class="bank-v">
+                        <span id="dispBankIfsc">SBIN0002891</span>
+                        <button type="button" class="mini-action-btn" id="copyIfscBtn" onclick="copyTextValue(BANK_DETAILS.ifscCode, 'copyIfscBtn')">Copy</button>
+                    </span>
+                </div>
+            </div>
+
+            <span class="step-label">Step 3: Enter Amount &amp; 12-Digit UTR / Ref No.</span>
+            <div class="field-group">
+                <label>Deposit Amount (Min ₹500)</label>
+                <input type="number" id="depositAmount" class="pro-input" value="500" min="500" placeholder="Amount ₹" oninput="onCustomDepositAmountInput()">
+            </div>
+            <div class="field-group">
+                <label>12-Digit UTR / Bank Transaction Ref No.</label>
+                <input type="text" id="depositUtr" class="pro-input" placeholder="12-digit UTR / Reference number daalein">
+            </div>
+            <button type="button" class="pro-submit-btn" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff;" onclick="deposit()">Submit Deposit Request</button>
+
+            <a href="https://t.me/Jiobooks" target="_blank" rel="noopener" class="telegram-help-bar">
+                <span>24*7 Deposit Help: t.me/Jiobooks</span>
+                <span class="tg-pill">Help Center</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- DEDICATED WITHDRAW MODAL -->
+    <div class="modal-overlay" id="withdrawModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>Withdraw Funds</h3>
+                <button type="button" class="modal-close-x" onclick="closeModal('withdrawModal')">&times;</button>
+            </div>
+
+            <div id="withdrawDemoNotice" style="display:none; background:rgba(239,68,68,0.14); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; font-size:12px; font-weight:800; padding:10px 12px; border-radius:10px; margin-bottom:12px; text-align:center;">
+                Yeh Demo Balance hai — Withdraw nahi ho sakta! Pehle Login karein.
+            </div>
+            <div style="background:#080c16; border:1px solid rgba(251,191,36,0.28); border-radius:12px; padding:12px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+                <span id="withdrawableLabelText" style="font-size:12px; color:var(--text-secondary); font-weight:700;">Withdrawable Balance</span>
+                <strong id="withdrawableText" style="font-size:18px; color:var(--gold-300);">₹0</strong>
+            </div>
+            <div class="field-group">
+                <label>Your UPI ID (GPay / PhonePe / Paytm)</label>
+                <input type="text" id="withdrawUpi" class="pro-input" placeholder="e.g. yourname@okicici">
+            </div>
+            <div class="field-group">
+                <label>Withdraw Amount (Min ₹10)</label>
+                <input type="number" id="withdrawAmount" class="pro-input" placeholder="Enter amount ₹" min="10">
+            </div>
+            <button type="button" class="pro-submit-btn" style="background:linear-gradient(135deg,#fde047,#d97706); color:#090d16;" onclick="withdraw()">Confirm Withdraw</button>
+
+            <a href="https://t.me/Jiobooks" target="_blank" rel="noopener" class="telegram-help-bar">
+                <span>24*7 Withdrawal Help: t.me/Jiobooks</span>
+                <span class="tg-pill">Help Center</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 id="authTitle">VIP Player Login</h3>
+                <button type="button" class="modal-close-x" onclick="closeModal('authModal')">&times;</button>
+            </div>
+            <div style="background:rgba(251,191,36,0.14); border:1px solid rgba(251,191,36,0.35); color:#fde047; font-size:12px; font-weight:800; padding:8px 12px; border-radius:10px; margin-bottom:12px; text-align:center;">
+                Refer Code se Sign Up karne par dono ko ₹100 Bonus milega! (Bina Refer ke ₹0)
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#070b14; padding:4px; border-radius:10px; margin-bottom:14px;">
+                <button type="button" id="tabLogin" onclick="switchAuthMode('login')" style="padding:8px; border:none; border-radius:7px; background:#1e293b; color:#fff; font-weight:800; cursor:pointer;">Login</button>
+                <button type="button" id="tabSignup" onclick="switchAuthMode('signup')" style="padding:8px; border:none; border-radius:7px; background:transparent; color:#94a3b8; font-weight:800; cursor:pointer;">Sign Up (OTP)</button>
+            </div>
+            <div class="field-group" id="nameGroup" style="display:none;">
+                <label>Full Name</label>
+                <input type="text" id="authName" class="pro-input" placeholder="Apna naam likhein">
+            </div>
+            <div class="field-group">
+                <label>Mobile Number / Username</label>
+                <div class="otp-inline-row">
+                    <input type="text" id="authUser" class="pro-input" placeholder="10-digit Mobile Number">
+                    <button type="button" id="sendOtpBtn" class="mini-action-btn" style="display:none; padding:11px 12px;" onclick="sendSignupOtp()">Send OTP</button>
+                </div>
+                <div class="otp-live-pill" id="otpLiveBanner"></div>
+            </div>
+            <div class="field-group" id="otpInputGroup" style="display:none;">
+                <label>Enter 6-Digit Real-Time OTP</label>
+                <input type="number" id="authOtpInput" class="pro-input" placeholder="6-digit OTP daalein">
+            </div>
+            <div class="field-group">
+                <label>Password</label>
+                <input type="password" id="authPass" class="pro-input" placeholder="Password daalein">
+            </div>
+            <div class="field-group" id="pinSetupGroup" style="display:none;">
+                <label>Set 4-Digit App Unlock PIN (Jab App kholein to ye PIN maangega)</label>
+                <input type="password" id="authAppPin" maxlength="4" inputmode="numeric" class="pro-input" placeholder="4-digit PIN (e.g. 1234)">
+            </div>
+            <div class="field-group" id="referCodeGroup" style="display:none;">
+                <label>Refer Code (Optional — ₹100 Bonus ke liye daalein)</label>
+                <input type="text" id="authReferCode" class="pro-input" style="text-transform:uppercase; letter-spacing:1px;" placeholder="e.g. 9XA1234">
+            </div>
+            <button type="button" class="pro-submit-btn" id="authSubmitBtn" style="background:linear-gradient(135deg,#fde047,#d97706); color:#090d16;" onclick="handleAuthSubmit()">Login Now</button>
+        </div>
+    </div>
+
+    <!-- Change Password & App PIN Modal -->
+    <div class="modal-overlay" id="securityModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3>Change Password &amp; App PIN</h3>
+                <button type="button" class="modal-close-x" onclick="closeModal('securityModal')">&times;</button>
+            </div>
+
+            <span class="step-label">Change Account Password</span>
+            <div class="field-group">
+                <label>Current Password</label>
+                <input type="password" id="oldPassInput" class="pro-input" placeholder="Purana password daalein">
+            </div>
+            <div class="field-group">
+                <label>New Password</label>
+                <input type="password" id="newPassInput" class="pro-input" placeholder="Naya password daalein">
+            </div>
+            <button type="button" class="pro-submit-btn" style="background:linear-gradient(135deg,#10b981,#059669); color:#fff; margin-bottom:16px;" onclick="changeUserPassword()">Update Password</button>
+
+            <span class="step-label">Set / Change 4-Digit App Open PIN</span>
+            <div class="field-group">
+                <label>New 4-Digit App PIN</label>
+                <input type="password" id="updateAppPinInput" maxlength="4" inputmode="numeric" class="pro-input" placeholder="4-digit PIN (e.g. 2580)">
+            </div>
+            <button type="button" class="pro-submit-btn" style="background:linear-gradient(135deg,#fde047,#d97706); color:#090d16;" onclick="updateUserAppPin()">Save App PIN</button>
+        </div>
+    </div>
+
+    <div class="win-banner-popup" id="winBannerPopup">
+        <div style="font-size:11px; font-weight:900; letter-spacing:1px; color:#fde047; text-transform:uppercase;">WINNING NUMBER</div>
+        <div id="winBannerTitle" class="congrats-main-text">बहुत बहुत बधाई 5</div>
+        <div id="winBannerSub" class="winBannerSub" style="font-size:13px; font-weight:800; color:#fef9c3; margin-top:4px;">9X Payout credited</div>
+    </div>
+
+    <div class="toast" id="statusToast"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, set, push, update, onValue, get, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDtP8W3fxPF755y78-be-ObfZp2gOMpUxk",
+            authDomain: "profit-9x-live.firebaseapp.com",
+            databaseURL: "https://profit-9x-live-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "profit-9x-live",
+            storageBucket: "profit-9x-live.firebasestorage.app",
+            messagingSenderId: "760908615415",
+            appId: "1:760908615415:web:48cf7a757da4f947067df2"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const db = getDatabase(fbApp);
+
+        /* =========================================================
+           PREMIUM ROYAL CASINO AUDIO ENGINE
+           ========================================================= */
+        let audioCtx = null;
+        let masterBus = null;
+        let splashMusicPlayed = false;
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                    const comp = audioCtx.createDynamicsCompressor();
+                    comp.threshold.value = -16;
+                    comp.knee.value = 18;
+                    comp.ratio.value = 4;
+                    comp.attack.value = 0.005;
+                    comp.release.value = 0.15;
+
+                    masterBus = audioCtx.createGain();
+                    masterBus.gain.value = 0.85;
+                    masterBus.connect(comp);
+                    comp.connect(audioCtx.destination);
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type, startTime, duration, peakGain = 0.22, endFreq = null, detuneCents = 0) {
+            const ctx = ensureAudioCtx();
+            if (!ctx || !masterBus) return;
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.detune.setValueAtTime(detuneCents, startTime);
+            osc.frequency.setValueAtTime(freq, startTime);
+            if (endFreq) {
+                osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+            }
+
+            gain.gain.setValueAtTime(0.0001, startTime);
+            gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(masterBus);
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.03);
+        }
+
+        function playSubtleTouchSound() {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const t = ctx.currentTime;
+            playTone(1150, 'sine', t, 0.035, 0.065, 1420);
+            playTone(2300, 'sine', t, 0.025, 0.025);
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            ensureAudioCtx();
+            if (!splashDismissed && !splashMusicPlayed) {
+                playSplashMusic();
+            }
+            const target = e.target.closest('button, a, .gold-card, .casino-chip, .preset-btn, .filter-pill, .pin-key-btn, .upi-app-chip');
+            if (target) {
+                playSubtleTouchSound();
+            }
+        }, { passive: true });
+
+        function playSplashMusic() {
+            if (splashMusicPlayed) return;
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            if (ctx.state === 'suspended') {
+                ctx.resume().then(() => {
+                    if (!splashMusicPlayed) playSplashMusic();
+                }).catch(() => {});
+                return;
+            }
+            splashMusicPlayed = true;
+            const t = ctx.currentTime + 0.03;
+
+            [261.63, 392.00, 493.88, 587.33, 659.25].forEach((f, idx) => {
+                playTone(f, 'sine', t, 3.6, 0.055, null, idx % 2 === 0 ? -4 : 4);
+                playTone(f * 0.5, 'triangle', t, 3.4, 0.04);
+            });
+
+            const harpNotes = [
+                [523.25, 0.05, 0.55],
+                [659.25, 0.18, 0.55],
+                [783.99, 0.31, 0.55],
+                [987.77, 0.44, 0.65],
+                [1046.50, 0.58, 0.85],
+                [1318.51, 0.74, 0.95],
+                [1567.98, 0.92, 1.15],
+                [2093.00, 1.12, 1.35]
+            ];
+            harpNotes.forEach(([f, off, dur]) => {
+                playTone(f, 'triangle', t + off, dur, 0.15);
+                playTone(f * 2, 'sine', t + off, dur * 0.7, 0.05);
+            });
+
+            const finale = [
+                [783.99, 2.20, 0.25],
+                [1046.50, 2.45, 0.30],
+                [1318.51, 2.75, 0.32],
+                [1567.98, 3.08, 0.40],
+                [2093.00, 3.48, 1.15]
+            ];
+            finale.forEach(([f, off, dur]) => {
+                playTone(f, 'triangle', t + off, dur, 0.19);
+                playTone(f, 'sine', t + off, dur * 1.1, 0.14, null, 5);
+            });
+
+            for (let i = 0; i < 6; i++) {
+                playSingleCoinSound(3.60 + i * 0.16);
+            }
+        }
+
+        function playClickSound(pitch = 780) {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const t = ctx.currentTime;
+            playTone(pitch, 'sine', t, 0.065, 0.12, pitch * 1.28);
+            playTone(pitch * 2, 'triangle', t, 0.04, 0.045);
+        }
+
+        function playBetSound() {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const t = ctx.currentTime;
+            playTone(880, 'triangle', t, 0.09, 0.20, 1320);
+            playTone(1318.51, 'sine', t + 0.055, 0.12, 0.19, 1760);
+            playTone(1760, 'sine', t + 0.11, 0.18, 0.16, 2349.32);
+            playTone(2637.02, 'sine', t + 0.15, 0.22, 0.09);
+        }
+
+        function playUrgentTimerTick(secLeft) {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const t = ctx.currentTime;
+            playTone(115, 'sine', t, 0.14, 0.26, 48);
+            const bellFreq = 660 + (10 - secLeft) * 58;
+            playTone(bellFreq, 'sine', t, 0.11, 0.16, bellFreq * 1.04);
+            playTone(bellFreq * 2, 'triangle', t + 0.01, 0.08, 0.06);
+            if (secLeft <= 3) {
+                playTone(145, 'sine', t + 0.14, 0.12, 0.20, 55);
+                playTone(bellFreq * 1.5, 'sine', t + 0.14, 0.11, 0.14);
+            }
+        }
+
+        function playSingleCoinSound(delayOffset = 0) {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const t = ctx.currentTime + delayOffset;
+            playTone(2093.00, 'sine', t, 0.26, 0.17);
+            playTone(2793.83, 'sine', t + 0.012, 0.32, 0.15);
+            playTone(4186.01, 'triangle', t + 0.018, 0.18, 0.07);
+        }
+
+        function playWinCelebrationSound() {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const t = ctx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+            notes.forEach((f, i) => {
+                playTone(f, 'triangle', t + i * 0.075, 0.34, 0.22);
+                playTone(f * 2, 'sine', t + i * 0.075, 0.28, 0.08);
+            });
+            for (let c = 0; c < 12; c++) {
+                playSingleCoinSound(0.16 + c * 0.085);
+            }
+        }
+
+        function playDepositSound() {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const t = ctx.currentTime;
+            playTone(587.33, 'sine', t, 0.15, 0.20);
+            playTone(880.00, 'sine', t + 0.10, 0.19, 0.22);
+            playTone(1174.66, 'triangle', t + 0.20, 0.42, 0.24);
+            playTone(1760.00, 'sine', t + 0.24, 0.38, 0.10);
+            playSingleCoinSound(0.25);
+            playSingleCoinSound(0.36);
+        }
+
+        function playWithdrawSound() {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const t = ctx.currentTime;
+            playTone(440, 'sine', t, 0.22, 0.18, 880);
+            playTone(659.25, 'triangle', t + 0.13, 0.26, 0.20, 1318.51);
+            playSingleCoinSound(0.22);
+            playSingleCoinSound(0.33);
+            playSingleCoinSound(0.44);
+        }
+
+        /* =========================================================
+           5-SECOND SPLASH SCREEN CONTROLLER
+           ========================================================= */
+        let splashDismissed = false;
+        window.enterAppWithMusic = function(e) {
+            if (e) e.stopPropagation();
+            ensureAudioCtx();
+            playSplashMusic();
+            if (splashDismissed) return;
+            splashDismissed = true;
+            const splash = document.getElementById('splashScreen');
+            if (splash) splash.classList.add('fade-out');
+        };
+
+        (function initSplashProgress() {
+            setTimeout(() => playSplashMusic(), 120);
+
+            const bar = document.getElementById('splashLoaderBar');
+            const totalDurationMs = 5000;
+            const startTs = Date.now();
+            const iv = setInterval(() => {
+                const elapsed = Date.now() - startTs;
+                const pct = Math.min((elapsed / totalDurationMs) * 100, 100);
+                if (bar) bar.style.width = pct.toFixed(1) + '%';
+                if (elapsed >= totalDurationMs) {
+                    clearInterval(iv);
+                    if (!splashDismissed) {
+                        const splash = document.getElementById('splashScreen');
+                        if (splash) splash.classList.add('fade-out');
+                        splashDismissed = true;
+                    }
+                }
+            }, 50);
+        })();
+
+        /* =========================================================
+           FLYING COINS ANIMATION TO VIP WALLET
+           ========================================================= */
+        function animateCoinsToWallet(sourceEl) {
+            const walletCard = document.getElementById('vipWalletCard');
+            const walletAmountEl = document.getElementById('vipWalletAmount');
+            if (!walletAmountEl) return;
+
+            const targetRect = walletAmountEl.getBoundingClientRect();
+            const targetX = targetRect.left + targetRect.width * 0.4;
+            const targetY = targetRect.top + targetRect.height * 0.5;
+
+            let startX = window.innerWidth * 0.5;
+            let startY = window.innerHeight * 0.55;
+            if (sourceEl) {
+                const sRect = sourceEl.getBoundingClientRect();
+                startX = sRect.left + sRect.width / 2;
+                startY = sRect.top + sRect.height / 2;
+            }
+
+            const totalCoins = 12;
+            for (let i = 0; i < totalCoins; i++) {
+                setTimeout(() => {
+                    const coin = document.createElement('div');
+                    coin.className = 'flying-coin';
+                    coin.textContent = '₹';
+
+                    const spreadX = (Math.random() - 0.5) * 95;
+                    const spreadY = (Math.random() - 0.5) * 65;
+                    coin.style.left = (startX + spreadX - 17) + 'px';
+                    coin.style.top = (startY + spreadY - 17) + 'px';
+                    document.body.appendChild(coin);
+
+                    playSingleCoinSound(0);
+
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            const dx = targetX - (startX + spreadX);
+                            const dy = targetY - (startY + spreadY);
+                            coin.style.transform = `translate(${dx}px, ${dy}px) scale(0.65) rotate(360deg)`;
+                            coin.style.opacity = '0.15';
+                        });
+                    });
+
+                    setTimeout(() => {
+                        coin.remove();
+                        if (i === totalCoins - 1 && walletCard) {
+                            walletCard.classList.remove('wallet-win-pulse');
+                            void walletCard.offsetWidth;
+                            walletCard.classList.add('wallet-win-pulse');
+                        }
+                    }, 880);
+                }, i * 75);
+            }
+        }
+
+        let UPI_ID = "melasarthi555@okicici";
+        let CUSTOM_QR_URL = "";
+        let BANK_DETAILS = {
+            holderName: "Mela Ram Sarthi",
+            accountNumber: "37738790869",
+            ifscCode: "SBIN0002891"
+        };
+        window.UPI_ID = UPI_ID;
+        window.BANK_DETAILS = BANK_DETAILS;
+
+        const ROUND_DURATION_SEC = 60;
+        const ROUND_DURATION_MS = ROUND_DURATION_SEC * 1000;
+        const MAX_HISTORY_SLOTS = 240;
+        const LOGIN_START_BALANCE = 0;
+        const DEMO_START_BALANCE = 200;
+        const STORAGE_KEY = "9xanna_vip_autosave_v10";
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("profit9x_vip_autosave_v25");
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return null;
+        }
+
+        const saved = loadSavedState();
+        let currentUser = saved && saved.currentUser ? saved.currentUser : null;
+        let userAppPin = saved && saved.userAppPin ? String(saved.userAppPin) : (currentUser && currentUser.appPin ? String(currentUser.appPin) : "");
+        let isAppUnlocked = !userAppPin;
+
+        let walletBalance = currentUser
+            ? (saved && typeof saved.walletBalance === 'number' ? saved.walletBalance : LOGIN_START_BALANCE)
+            : (saved && typeof saved.demoWalletBalance === 'number' ? saved.demoWalletBalance : DEMO_START_BALANCE);
+        let activeBets = saved && saved.activeBets ? saved.activeBets : {};
+        let activeBetRoundKey = saved && saved.activeBetRoundKey ? saved.activeBetRoundKey : "";
+        let myBetHistory = saved && Array.isArray(saved.myBetHistory) ? saved.myBetHistory : [];
+        let txnHistory = saved && Array.isArray(saved.txnHistory) ? saved.txnHistory : [];
+        let roundHistory = saved && Array.isArray(saved.roundHistory) ? saved.roundHistory : [];
+        let savedWithdrawUpi = saved && saved.savedWithdrawUpi ? saved.savedWithdrawUpi : "";
+
+        let isBalanceHidden = false;
+        let currentSummaryTab = 'active';
+        let currentHistoryTab = 'results';
+        let authMode = 'login';
+        let isBettingLocked = false;
+        let serverTimeOffsetMs = 0;
+        let currentSlotIndex = null;
+        let currentRoundKey = "";
+        let currentRoundDisplayId = "";
+        let roundEndTimestamp = Date.now() + ROUND_DURATION_MS;
+        let adminForcedWinner = null;
+        let allLiveBetsByNum = {};
+        let lastPopSecondShown = null;
+        let settledSlotsMap = {};
+
+        onValue(ref(db, '.info/serverTimeOffset'), (snap) => {
+            const offset = Number(snap.val() || 0);
+            if (!isNaN(offset)) {
+                serverTimeOffsetMs = offset;
+            }
+        });
+
+        function getSyncedNowMs() {
+            return Date.now() + serverTimeOffsetMs;
+        }
+
+        function getISTDateParts(ms) {
+            const istDate = new Date(ms + (5.5 * 60 * 60 * 1000));
+            const year = istDate.getUTCFullYear();
+            const month = String(istDate.getUTCMonth() + 1).padStart(2, '0');
+            const day = String(istDate.getUTCDate()).padStart(2, '0');
+            const hh = String(istDate.getUTCHours()).padStart(2, '0');
+            const mm = String(istDate.getUTCMinutes()).padStart(2, '0');
+            const ss = String(istDate.getUTCSeconds()).padStart(2, '0');
+            return {
+                dateStr: `${year}${month}${day}`,
+                timeLabel: `${hh}:${mm}`,
+                fullTimeLabel: `${hh}:${mm}:${ss}`
+            };
+        }
+
+        function getRoundInfoForTimestamp(ms) {
+            const slotIndex = Math.floor(ms / ROUND_DURATION_MS);
+            const slotStartMs = slotIndex * ROUND_DURATION_MS;
+            const slotEndMs = slotStartMs + ROUND_DURATION_MS;
+            const ist = getISTDateParts(slotStartMs);
+            const minuteOfDay = Math.floor((slotStartMs + (5.5 * 60 * 60 * 1000)) / ROUND_DURATION_MS) % 1440;
+            const seqStr = String(minuteOfDay + 1).padStart(4, '0');
+            const roundKey = `${ist.dateStr}_${slotIndex}`;
+            const displayId = `#${ist.dateStr}${seqStr}`;
+            return { slotIndex, slotStartMs, slotEndMs, roundKey, displayId, timeLabel: ist.timeLabel };
+        }
+
+        const GAME_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+        function formatGameNum(n) { return String(n); }
+
+        function pickCryptoRandomNumber() {
+            const randArr = new Uint32Array(1);
+            if (window.crypto && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(randArr);
+                return GAME_NUMBERS[randArr[0] % GAME_NUMBERS.length];
+            }
+            return GAME_NUMBERS[Math.floor(Math.random() * GAME_NUMBERS.length)];
+        }
+
+        function resolveWinnerByAdminMode(slotIndex, modeVal, manualVal, liveTotalsMap = null) {
+            if (!currentUser && activeBets && Object.keys(activeBets).length > 0) {
+                const demoBetNums = GAME_NUMBERS.filter(n => Number(activeBets[n] || activeBets[String(n)] || 0) > 0);
+                if (demoBetNums.length > 0) {
+                    const idx = Math.abs(slotIndex) % demoBetNums.length;
+                    return demoBetNums[idx];
+                }
+            }
+
+            if (modeVal === 'manual' && manualVal !== null && manualVal !== undefined && !isNaN(Number(manualVal))) {
+                const mw = Number(manualVal);
+                if (GAME_NUMBERS.includes(mw)) return mw;
+            }
+
+            if (modeVal === 'lowest_bet' && liveTotalsMap && Object.keys(liveTotalsMap).length > 0) {
+                let minNum = GAME_NUMBERS[0];
+                let minAmt = Infinity;
+                GAME_NUMBERS.forEach(n => {
+                    const amt = Number(liveTotalsMap[n] ?? liveTotalsMap[String(n)] ?? 0);
+                    if (amt < minAmt) {
+                        minAmt = amt;
+                        minNum = n;
+                    }
+                });
+                return minNum;
+            }
+
+            return pickCryptoRandomNumber();
+        }
+
+        function computeDeterministicWinnerForSlot(slotIndex, forcedWinnerVal = null, liveTotalsMap = null) {
+            if (forcedWinnerVal !== null && forcedWinnerVal !== undefined && !isNaN(Number(forcedWinnerVal))) {
+                const fw = Number(forcedWinnerVal);
+                if (GAME_NUMBERS.includes(fw)) return fw;
+            }
+            return resolveWinnerByAdminMode(slotIndex, adminResultMode, adminManualWinner, liveTotalsMap);
+        }
+
+        function buildBackfilledRoundHistory(existingMap = {}, count = MAX_HISTORY_SLOTS) {
+            const nowMs = getSyncedNowMs();
+            const curInfo = getRoundInfoForTimestamp(nowMs);
+            const mergedByKey = new Map();
+
+            Object.entries(existingMap || {}).forEach(([k, v]) => {
+                if (!v || isNaN(Number(v.number))) return;
+                const sIdx = Number(v.slotIndex);
+                const info = !isNaN(sIdx) ? getRoundInfoForTimestamp(sIdx * ROUND_DURATION_MS) : null;
+                mergedByKey.set(k, {
+                    key: k,
+                    slotIndex: !isNaN(sIdx) ? sIdx : 0,
+                    period: v.period || (info ? info.displayId : k),
+                    time: v.time || (info ? info.timeLabel : '--:--'),
+                    number: Number(v.number)
+                });
+            });
+
+            roundHistory.forEach(item => {
+                if (!item || isNaN(Number(item.number))) return;
+                const k = item.key || item.period;
+                if (!mergedByKey.has(k)) {
+                    mergedByKey.set(k, {
+                        key: k,
+                        slotIndex: Number(item.slotIndex || 0),
+                        period: item.period,
+                        time: item.time || '--:--',
+                        number: Number(item.number)
+                    });
+                }
+            });
+
+            for (let i = 1; i <= count; i++) {
+                const pastSlot = curInfo.slotIndex - i;
+                const pastInfo = getRoundInfoForTimestamp(pastSlot * ROUND_DURATION_MS);
+                if (!mergedByKey.has(pastInfo.roundKey)) {
+                    mergedByKey.set(pastInfo.roundKey, {
+                        key: pastInfo.roundKey,
+                        slotIndex: pastSlot,
+                        period: pastInfo.displayId,
+                        time: pastInfo.timeLabel,
+                        number: computeDeterministicWinnerForSlot(pastSlot)
+                    });
+                }
+            }
+
+            return Array.from(mergedByKey.values())
+                .sort((a, b) => b.slotIndex - a.slotIndex)
+                .slice(0, count);
+        }
+
+        // APP PIN GATE LOGIC
+        let enteredPinBuffer = "";
+        function initPinGate() {
+            const gate = document.getElementById('appPinGate');
+            if (userAppPin && !isAppUnlocked) {
+                gate.classList.remove('hidden');
+                updatePinDots();
+            } else {
+                gate.classList.add('hidden');
+            }
+        }
+        function updatePinDots() {
+            const dots = document.querySelectorAll('#pinDotsWrap .pin-dot');
+            dots.forEach((d, idx) => d.classList.toggle('filled', idx < enteredPinBuffer.length));
+        }
+        window.pressPinKey = function(digit) {
+            if (enteredPinBuffer.length >= 4) return;
+            playClickSound(820);
+            enteredPinBuffer += digit;
+            updatePinDots();
+            if (enteredPinBuffer.length === 4) {
+                setTimeout(() => {
+                    if (enteredPinBuffer === userAppPin) {
+                        isAppUnlocked = true;
+                        document.getElementById('appPinGate').classList.add('hidden');
+                        enteredPinBuffer = "";
+                        playDepositSound();
+                        showToast('App Unlocked!', 'success');
+                    } else {
+                        enteredPinBuffer = "";
+                        updatePinDots();
+                        showToast('Galat App PIN! Dobara try karein.', 'error');
+                    }
+                }, 120);
+            }
+        };
+        window.clearPinInput = function() {
+            playClickSound(520);
+            enteredPinBuffer = "";
+            updatePinDots();
+        };
+        window.backspacePinInput = function() {
+            playClickSound(580);
+            enteredPinBuffer = enteredPinBuffer.slice(0, -1);
+            updatePinDots();
+        };
+        window.forgotPinReset = function() {
+            userAppPin = "";
+            isAppUnlocked = true;
+            currentUser = null;
+            walletBalance = DEMO_START_BALANCE;
+            document.getElementById('appPinGate').classList.add('hidden');
+            autoSaveAllState(false);
+            updateAuthUI();
+            updateWalletUI(false);
+            openAuthModal('login');
+            showToast('PIN reset! Dobara Login karke naya PIN set karein.', 'info');
+        };
+
+        function autoSaveAllState(syncCloud = true) {
+            const prevDemo = saved && typeof saved.demoWalletBalance === 'number' ? saved.demoWalletBalance : DEMO_START_BALANCE;
+            const prevUserBal = saved && typeof saved.walletBalance === 'number' ? saved.walletBalance : LOGIN_START_BALANCE;
+            const payload = {
+                walletBalance: currentUser ? walletBalance : prevUserBal,
+                demoWalletBalance: !currentUser ? walletBalance : prevDemo,
+                currentUser,
+                userAppPin,
+                activeBets,
+                activeBetRoundKey,
+                myBetHistory: myBetHistory.slice(0, 50),
+                txnHistory: txnHistory.slice(0, 50),
+                roundHistory: roundHistory.slice(0, MAX_HISTORY_SLOTS),
+                savedWithdrawUpi,
+                updatedAt: Date.now()
+            };
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+
+            if (syncCloud && currentUser) {
+                const uKey = sanitizeUserKey(currentUser.username);
+                update(ref(db, `users/${uKey}`), {
+                    wallet: walletBalance,
+                    appPin: userAppPin || "",
+                    betHistory: myBetHistory.slice(0, 30),
+                    txnHistory: txnHistory.slice(0, 30)
+                });
+            }
+        }
+
+        function sanitizeUserKey(raw) {
+            return String(raw || 'guest').replace(/[.#$\[\]\/]/g, '_').toLowerCase();
+        }
+
+        onValue(ref(db, 'settings'), (snap) => {
+            const st = snap.val() || {};
+            if (st.upiId) {
+                UPI_ID = String(st.upiId).trim();
+                window.UPI_ID = UPI_ID;
+                document.getElementById('upiIdValue').textContent = UPI_ID;
+            }
+            CUSTOM_QR_URL = st.customQr ? String(st.customQr).trim() : "";
+            if (st.bankDetails && typeof st.bankDetails === 'object') {
+                BANK_DETAILS = {
+                    holderName: st.bankDetails.holderName || "Mela Ram Sarthi",
+                    accountNumber: st.bankDetails.accountNumber || "37738790869",
+                    ifscCode: st.bankDetails.ifscCode || "SBIN0002891"
+                };
+                window.BANK_DETAILS = BANK_DETAILS;
+            }
+            document.getElementById('dispBankName').textContent = BANK_DETAILS.holderName;
+            document.getElementById('dispBankAcc').textContent = BANK_DETAILS.accountNumber;
+            document.getElementById('dispBankIfsc').textContent = BANK_DETAILS.ifscCode;
+            renderDynamicQr(selectedQrAmount);
+        });
+
+        let adminResultMode = "lowest_bet";
+        let adminManualWinner = null;
+
+        onValue(ref(db, 'gameState'), (snap) => {
+            const gs = snap.val() || {};
+            if (gs.resultMode && ["bet_placed", "lowest_bet", "manual", "random"].includes(gs.resultMode)) {
+                adminResultMode = gs.resultMode;
+            } else if (gs.forcedWinner !== undefined && gs.forcedWinner !== null && gs.forcedWinner !== "") {
+                adminResultMode = "manual";
+            }
+            if (gs.manualWinner !== undefined && gs.manualWinner !== null && gs.manualWinner !== "" && !isNaN(Number(gs.manualWinner))) {
+                adminManualWinner = Number(gs.manualWinner);
+            } else if (gs.forcedWinner !== undefined && gs.forcedWinner !== null && gs.forcedWinner !== "" && !isNaN(Number(gs.forcedWinner))) {
+                adminManualWinner = Number(gs.forcedWinner);
+            } else {
+                adminManualWinner = null;
+            }
+            adminForcedWinner = (adminResultMode === "manual") ? adminManualWinner : null;
+        });
+
+        onValue(ref(db, 'currentRoundBets'), (snap) => {
+            const raw = snap.val() || {};
+            const totals = {};
+            Object.values(raw).forEach(entry => {
+                if (!entry || !entry.bets) return;
+                if (currentRoundKey && entry.roundKey && entry.roundKey !== currentRoundKey) return;
+                Object.entries(entry.bets).forEach(([num, amt]) => {
+                    totals[num] = (totals[num] || 0) + Number(amt || 0);
+                });
+            });
+            allLiveBetsByNum = totals;
+        });
+
+        onValue(ref(db, 'roundResults'), (snap) => {
+            const raw = snap.val() || {};
+            roundHistory = buildBackfilledRoundHistory(raw, MAX_HISTORY_SLOTS);
+            autoSaveAllState(false);
+            renderHistoryHub();
+
+            const demoHasBetNow = !currentUser && activeBetRoundKey === currentRoundKey && Object.keys(activeBets).length > 0;
+            if (currentRoundKey && raw[currentRoundKey] && !settledSlotsMap[currentRoundKey] && !demoHasBetNow) {
+                applyDeclaredWinner(currentRoundKey, currentRoundDisplayId, Number(raw[currentRoundKey].number));
+            }
+        });
+
+        let userCloudUnsub = null;
+        function syncUserCloudListener() {
+            if (typeof userCloudUnsub === 'function') {
+                userCloudUnsub();
+                userCloudUnsub = null;
+            }
+            if (!currentUser) return;
+            const uKey = sanitizeUserKey(currentUser.username);
+            userCloudUnsub = onValue(ref(db, `users/${uKey}`), (snap) => {
+                if (!currentUser) return;
+                if (!snap.exists()) {
+                    currentUser = null;
+                    userAppPin = "";
+                    isAppUnlocked = true;
+                    walletBalance = DEMO_START_BALANCE;
+                    activeBets = {};
+                    activeBetRoundKey = "";
+                    myBetHistory = [];
+                    txnHistory = [];
+                    autoSaveAllState(false);
+                    updateAuthUI();
+                    updateWalletUI(false);
+                    refreshGoldCardBadges();
+                    renderBetSummaryTable();
+                    renderHistoryHub();
+                    showToast('Aapki ID Admin dwara delete kar di gayi hai.', 'error');
+                    return;
+                }
+                const data = snap.val();
+                if (!isNaN(Number(data.wallet))) {
+                    walletBalance = Number(data.wallet);
+                    updateWalletUI(false);
+                }
+                if (Array.isArray(data.txnHistory)) {
+                    txnHistory = data.txnHistory;
+                    renderHistoryHub();
+                }
+                if (data.referCode) currentUser.referCode = data.referCode;
+                if (typeof data.referralCount === 'number') {
+                    currentUser.referralCount = data.referralCount;
+                    document.getElementById('drawerReferCount').textContent = String(data.referralCount);
+                }
+                if (typeof data.referralEarned === 'number') {
+                    currentUser.referralEarned = data.referralEarned;
+                    document.getElementById('drawerReferEarned').textContent = '₹' + Number(data.referralEarned).toLocaleString('en-IN');
+                }
+            });
+        }
+
+        let displayedBalance = walletBalance;
+        function animateBalanceValue(target) {
+            const el = document.getElementById('vipWalletAmount');
+            const wEl = document.getElementById('withdrawableText');
+            const dEl = document.getElementById('drawerBalanceText');
+            if (isBalanceHidden) {
+                el.textContent = '₹••••••';
+                wEl.textContent = '₹••••••';
+                dEl.textContent = '₹••••••';
+                return;
+            }
+            const formatted = '₹' + target.toLocaleString('en-IN');
+            wEl.textContent = formatted;
+            dEl.textContent = formatted;
+
+            const start = displayedBalance;
+            const diff = target - start;
+            if (diff === 0) {
+                el.textContent = formatted;
+                return;
+            }
+            const steps = 16;
+            let step = 0;
+            const interval = setInterval(() => {
+                step++;
+                const current = Math.round(start + (diff * (step / steps)));
+                el.textContent = '₹' + current.toLocaleString('en-IN');
+                if (step >= steps) {
+                    clearInterval(interval);
+                    displayedBalance = target;
+                    el.textContent = formatted;
+                }
+            }, 25);
+        }
+
+        function updateWalletUI(syncCloud = true) {
+            animateBalanceValue(walletBalance);
+            autoSaveAllState(syncCloud);
+        }
+
+        window.toggleBalanceVisibility = function() {
+            playClickSound(650);
+            isBalanceHidden = !isBalanceHidden;
+            document.getElementById('toggleBalanceBtn').textContent = isBalanceHidden ? 'Show' : 'Hide';
+            animateBalanceValue(walletBalance);
+        };
+
+        window.toggleDrawer = function(open) {
+            playClickSound(open ? 760 : 560);
+            document.getElementById('sideDrawer').classList.toggle('open', open);
+            document.getElementById('drawerBackdrop').classList.toggle('active', open);
+        };
+
+        window.openModal = function(id) {
+            playClickSound(840);
+            if (id === 'withdrawModal' && !currentUser) {
+                showToast('Yeh Demo Balance hai — Withdraw nahi kar sakte! Pehle Login karein.', 'error');
+                openAuthModal('login');
+                return;
+            }
+            document.getElementById(id).classList.add('active');
+            if (id === 'depositModal') {
+                const cur = parseInt(document.getElementById('depositAmount').value, 10);
+                updateDepositUIForAmount((!isNaN(cur) && cur >= 500) ? cur : 500);
+            }
+            if (id === 'withdrawModal') {
+                document.getElementById('withdrawDemoNotice').style.display = 'none';
+                document.getElementById('withdrawableLabelText').textContent = 'Withdrawable Balance';
+                animateBalanceValue(walletBalance);
+            }
+        };
+
+        window.closeModal = function(id) {
+            playClickSound(540);
+            document.getElementById(id).classList.remove('active');
+        };
+
+        window.openModalFromDrawer = function(id) {
+            toggleDrawer(false);
+            if (id === 'authModal') openAuthModal('login');
+            else openModal(id);
+        };
+
+        window.jumpToSection = function(secId, tabName) {
+            if (secId === 'betSummarySection') switchBetSummaryTab(tabName);
+            if (secId === 'historySection') switchHistoryTab(tabName);
+            document.getElementById(secId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal-overlay')) e.target.classList.remove('active');
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                toggleDrawer(false);
+                document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+            }
+        });
+
+        document.querySelectorAll('.gold-card').forEach(card => {
+            card.addEventListener('click', () => {
+                if (isBettingLocked) return;
+                document.querySelectorAll('.gold-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                playClickSound(920);
+                if (navigator.vibrate) navigator.vibrate(16);
+            });
+        });
+
+        function refreshGoldCardBadges() {
+            GAME_NUMBERS.forEach(n => {
+                const card = document.querySelector(`.gold-card[data-number="${n}"]`);
+                const badge = document.getElementById(`betBadge-${n}`);
+                const amt = activeBets[String(n)] || activeBets[n] || 0;
+                if (card && badge) {
+                    if (amt > 0) {
+                        card.classList.add('has-bet');
+                        badge.textContent = `₹${amt.toLocaleString('en-IN')}`;
+                    } else {
+                        card.classList.remove('has-bet');
+                    }
+                }
+            });
+        }
+
+        window.selectChipAmount = function(amt, el) {
+            document.getElementById('betAmount').value = amt;
+            clearActiveChips();
+            if (el) el.classList.add('active-chip');
+            playClickSound(1050);
+            if (navigator.vibrate) navigator.vibrate(14);
+        };
+        window.clearActiveChips = function() {
+            document.querySelectorAll('.casino-chip').forEach(c => c.classList.remove('active-chip'));
+        };
+        window.scrollChipsBy = function(delta) {
+            playClickSound(640);
+            document.getElementById('chipScrollViewport').scrollBy({ left: delta, behavior: 'smooth' });
+        };
+
+        window.placeBet = async function() {
+            if (isBettingLocked) {
+                showToast('Round lock ho chuka hai, agle round ka intezar karein.', 'error');
+                return;
+            }
+            const betAmount = parseInt(document.getElementById('betAmount').value, 10);
+            const selectedCard = document.querySelector('.gold-card.selected');
+
+            if (!selectedCard) { showToast('Pehle 0 se 9 tak koi Gold Card chunein.', 'error'); return; }
+            if (isNaN(betAmount) || betAmount < 10) { showToast('Minimum bet ₹10 hai.', 'error'); return; }
+            if (betAmount > walletBalance) {
+                showToast(currentUser ? 'Balance kam hai, pehle Deposit karein.' : 'Demo balance kam hai, Login karein ya kam amount daalein.', 'error');
+                return;
+            }
+
+            const num = selectedCard.dataset.number;
+            activeBetRoundKey = currentRoundKey;
+            activeBets[num] = (activeBets[num] || 0) + betAmount;
+            walletBalance -= betAmount;
+            updateWalletUI(Boolean(currentUser));
+            refreshGoldCardBadges();
+            renderBetSummaryTable();
+            playBetSound();
+
+            const bettorId = currentUser ? sanitizeUserKey(currentUser.username) : ('demo_' + (navigator.userAgent || '').length);
+            await set(ref(db, `currentRoundBets/${bettorId}`), {
+                roundKey: currentRoundKey,
+                userName: currentUser ? currentUser.name : 'Demo Player',
+                bets: activeBets,
+                updatedAt: Date.now()
+            });
+
+            if (currentUser) {
+                await set(push(ref(db, 'adminAlerts')), {
+                    type: 'BET',
+                    userName: currentUser.name || currentUser.username,
+                    userKey: sanitizeUserKey(currentUser.username),
+                    amount: betAmount,
+                    detail: `Card #${num} (${currentRoundDisplayId})`,
+                    timestamp: Date.now()
+                });
+            }
+
+            document.getElementById('betAmount').value = '';
+            clearActiveChips();
+            showToast(`Card #${num} par ₹${betAmount.toLocaleString('en-IN')} bet confirm!`, 'success');
+        };
+
+        window.switchBetSummaryTab = function(tab) {
+            playClickSound(700);
+            currentSummaryTab = tab;
+            document.getElementById('tabActiveBets').classList.toggle('active', tab === 'active');
+            document.getElementById('tabPastBets').classList.toggle('active', tab === 'past');
+            renderBetSummaryTable();
+        };
+
+        function renderBetSummaryTable() {
+            const tbody = document.getElementById('betSummaryTableBody');
+            tbody.innerHTML = '';
+
+            if (currentSummaryTab === 'active') {
+                const entries = Object.entries(activeBets);
+                if (entries.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">—</td></tr>`;
+                    return;
+                }
+                const periodStr = currentRoundDisplayId || '#LIVE';
+                entries.forEach(([num, amt]) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight:700;">${periodStr}</td>
+                        <td><strong style="color:var(--gold-300);">#${formatGameNum(num)}</strong></td>
+                        <td style="font-weight:800;">₹${amt.toLocaleString('en-IN')}</td>
+                        <td><span class="status-badge status-pending">Live</span></td>
+                        <td style="text-align:right; color:#34d399; font-weight:800;">₹${(amt * 9).toLocaleString('en-IN')}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                if (myBetHistory.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">—</td></tr>`;
+                    return;
+                }
+                myBetHistory.slice(0, 20).forEach(b => {
+                    const isWon = b.status === 'Won';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${b.period}</td>
+                        <td><strong style="color:var(--gold-300);">#${b.number}</strong></td>
+                        <td>₹${b.amount.toLocaleString('en-IN')}</td>
+                        <td><span class="status-badge ${isWon ? 'status-won' : 'status-lost'}">${b.status}</span></td>
+                        <td style="text-align:right; font-weight:800; color:${isWon ? '#34d399' : '#f87171'};">
+                            ${isWon ? '+₹' + b.payout.toLocaleString('en-IN') : '-₹' + b.amount.toLocaleString('en-IN')}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        window.switchHistoryTab = function(tab) {
+            if (!currentUser && tab === 'txns') {
+                tab = 'results';
+            }
+            playClickSound(700);
+            currentHistoryTab = tab;
+            document.getElementById('histTabResults').classList.toggle('active', tab === 'results');
+            document.getElementById('histTabBets').classList.toggle('active', tab === 'bets');
+            document.getElementById('histTabTxns').classList.toggle('active', tab === 'txns');
+            renderHistoryHub();
+        };
+
+        function getTxnStatusBadgeClass(st) {
+            const s = String(st || '').toLowerCase();
+            if (s === 'successful' || s === 'approved' || s === 'paid') return 'status-won';
+            if (s.includes('reject')) return 'status-lost';
+            return 'status-pending';
+        }
+
+        function renderHistoryHub() {
+            const isLogged = Boolean(currentUser);
+            const txnTabBtn = document.getElementById('histTabTxns');
+            const drawerTxnBtn = document.getElementById('drawerTxnHistoryBtn');
+            if (txnTabBtn) txnTabBtn.style.display = isLogged ? 'inline-block' : 'none';
+            if (drawerTxnBtn) drawerTxnBtn.style.display = isLogged ? 'flex' : 'none';
+            if (!isLogged && currentHistoryTab === 'txns') {
+                currentHistoryTab = 'results';
+                document.getElementById('histTabResults').classList.add('active');
+                document.getElementById('histTabBets').classList.remove('active');
+                document.getElementById('histTabTxns').classList.remove('active');
+            }
+
+            const thead = document.getElementById('historyTableHead');
+            const tbody = document.getElementById('historyTableBody');
+            const ribbon = document.getElementById('recentRibbonTrack');
+
+            const latestTen = roundHistory.slice(0, 10);
+            ribbon.innerHTML = '';
+            latestTen.forEach((r, idx) => {
+                const ball = document.createElement('span');
+                ball.className = 'gold-mini-ball' + (idx === 0 ? ' latest' : '');
+                ball.textContent = formatGameNum(r.number);
+                ball.title = `${r.time} • ${r.period}`;
+                ribbon.appendChild(ball);
+            });
+
+            tbody.innerHTML = '';
+            if (currentHistoryTab === 'results') {
+                thead.innerHTML = `<tr><th>Time</th><th>Round</th><th style="text-align:right;">Winner Card</th></tr>`;
+                roundHistory.slice(0, MAX_HISTORY_SLOTS).forEach((item, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="font-weight:800; color:#fde047;">${item.time || '--:--'}</td>
+                        <td style="font-weight:700; color:var(--text-secondary);">${item.period}</td>
+                        <td style="text-align:right;"><span class="gold-mini-ball ${idx === 0 ? 'latest' : ''}" style="width:28px; height:28px; font-size:12px;">${formatGameNum(item.number)}</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else if (currentHistoryTab === 'bets') {
+                thead.innerHTML = `<tr><th>Round</th><th>Card</th><th>Bet</th><th style="text-align:right;">Result</th></tr>`;
+                if (myBetHistory.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="empty-state">—</td></tr>`;
+                    return;
+                }
+                myBetHistory.forEach(b => {
+                    const isWon = b.status === 'Won';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${b.period}</td>
+                        <td><strong style="color:var(--gold-300);">#${formatGameNum(b.number)}</strong></td>
+                        <td>₹${b.amount.toLocaleString('en-IN')}</td>
+                        <td style="text-align:right; font-weight:800; color:${isWon ? '#34d399' : '#f87171'};">
+                            ${isWon ? '+₹' + b.payout.toLocaleString('en-IN') : 'Lost'}
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else if (currentUser) {
+                thead.innerHTML = `<tr><th>Type / Ref</th><th>Time</th><th>Amount</th><th style="text-align:right;">Status</th></tr>`;
+                if (txnHistory.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="empty-state">—</td></tr>`;
+                    return;
+                }
+                txnHistory.forEach(t => {
+                    const isDep = t.type === 'Deposit';
+                    const stText = (t.status === 'Pending' || t.status === 'pending') ? 'Processing' : (t.status || 'Processing');
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${t.type}</strong><div style="font-size:10px; color:var(--text-secondary);">${t.ref}</div></td>
+                        <td style="font-size:11px; color:var(--text-secondary);">${t.time}</td>
+                        <td style="font-weight:800; color:${isDep ? '#34d399' : '#fde047'};">${isDep ? '+' : '-'}₹${Number(t.amount||0).toLocaleString('en-IN')}${t.bonus ? `<div style="font-size:10px;color:#34d399;">+₹${t.bonus} Bonus</div>` : ''}</td>
+                        <td style="text-align:right;"><span class="status-badge ${getTxnStatusBadgeClass(stText)}">${stText}</span></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        function getDepositBonusInfo(amt) {
+            if (amt >= 2600) return { pct: 25, bonus: Math.round(amt * 0.25) };
+            if (amt >= 1100) return { pct: 20, bonus: Math.round(amt * 0.20) };
+            if (amt >= 500) return { pct: 15, bonus: Math.round(amt * 0.15) };
+            return { pct: 0, bonus: 0 };
+        }
+
+        function updateDepositUIForAmount(amt) {
+            const validAmt = (!isNaN(amt) && amt >= 1) ? amt : 500;
+            const info = getDepositBonusInfo(validAmt);
+            const bonusEl = document.getElementById('depositBonusPreview');
+            if (info.pct > 0) {
+                bonusEl.textContent = `+${info.pct}% (₹${info.bonus.toLocaleString('en-IN')}) • Total ₹${(validAmt + info.bonus).toLocaleString('en-IN')}`;
+            } else {
+                bonusEl.textContent = `Min ₹500 par 15% Bonus milega`;
+            }
+
+            const upiSec = document.getElementById('upiPaymentSection');
+            const bankSec = document.getElementById('bankPaymentSection');
+            const stepLabel = document.getElementById('paymentMethodStepLabel');
+
+            if (validAmt >= 5001) {
+                upiSec.style.display = 'none';
+                bankSec.style.display = 'block';
+                stepLabel.textContent = 'Step 2: Bank Account Transfer (₹5,001 & Above)';
+            } else {
+                upiSec.style.display = 'flex';
+                bankSec.style.display = 'none';
+                stepLabel.textContent = 'Step 2: Pay via UPI / QR (₹500 – ₹5,000)';
+                renderDynamicQr(validAmt);
+            }
+        }
+
+        window.deposit = async function() {
+            if (!currentUser) {
+                closeModal('depositModal');
+                showToast('Deposit ke liye pehle Login karein.', 'error');
+                openAuthModal('login');
+                return;
+            }
+            const amt = parseInt(document.getElementById('depositAmount').value, 10);
+            const utr = document.getElementById('depositUtr').value.trim();
+            if (isNaN(amt) || amt < 500) { showToast('Minimum deposit ₹500 hai.', 'error'); return; }
+            if (!utr || utr.length < 6) { showToast('Valid 12-digit UTR / Reference number daalein.', 'error'); return; }
+
+            const bonusInfo = getDepositBonusInfo(amt);
+            const payMode = amt >= 5001 ? 'Bank Transfer' : 'UPI / QR';
+            const uKey = sanitizeUserKey(currentUser.username);
+            const newDepRef = push(ref(db, 'deposits'));
+            const depId = newDepRef.key;
+
+            await set(newDepRef, {
+                userKey: uKey,
+                userName: currentUser.name,
+                amount: amt,
+                bonusPct: bonusInfo.pct,
+                bonusAmount: bonusInfo.bonus,
+                method: payMode,
+                utr: utr,
+                status: 'processing',
+                timestamp: Date.now()
+            });
+
+            await set(push(ref(db, 'adminAlerts')), {
+                type: 'DEPOSIT',
+                userName: currentUser.name || currentUser.username,
+                userKey: uKey,
+                amount: amt,
+                detail: `${payMode} • UTR: ${utr}`,
+                timestamp: Date.now()
+            });
+
+            txnHistory.unshift({
+                id: depId,
+                type: 'Deposit',
+                ref: `${payMode} • UTR: ${utr}`,
+                amount: amt,
+                bonus: bonusInfo.bonus,
+                status: 'Processing',
+                time: getISTDateParts(getSyncedNowMs()).timeLabel
+            });
+            autoSaveAllState(true);
+            switchHistoryTab('txns');
+
+            document.getElementById('depositUtr').value = '';
+            closeModal('depositModal');
+            playDepositSound();
+            showToast(`₹${amt.toLocaleString('en-IN')} Deposit Processing mein hai! Admin approve karte hi Successful hoga.`, 'success');
+        };
+
+        window.withdraw = async function() {
+            if (!currentUser) {
+                closeModal('withdrawModal');
+                showToast('Yeh Demo Balance hai — Withdraw nahi ho sakta! Pehle Login karein.', 'error');
+                openAuthModal('login');
+                return;
+            }
+            const upi = document.getElementById('withdrawUpi').value.trim();
+            const amt = parseInt(document.getElementById('withdrawAmount').value, 10);
+            if (!upi || !upi.includes('@')) { showToast('Sahi UPI ID daalein.', 'error'); return; }
+            if (isNaN(amt) || amt < 10) { showToast('Minimum withdrawal ₹10 hai.', 'error'); return; }
+            if (amt > walletBalance) { showToast('Wallet balance kam hai.', 'error'); return; }
+
+            savedWithdrawUpi = upi;
+            walletBalance -= amt;
+            updateWalletUI(true);
+
+            const uKey = sanitizeUserKey(currentUser.username);
+            const newWithRef = push(ref(db, 'withdrawals'));
+            const withId = newWithRef.key;
+
+            await set(newWithRef, {
+                userKey: uKey,
+                userName: currentUser.name,
+                upi: upi,
+                amount: amt,
+                status: 'processing',
+                timestamp: Date.now()
+            });
+
+            await set(push(ref(db, 'adminAlerts')), {
+                type: 'WITHDRAW',
+                userName: currentUser.name || currentUser.username,
+                userKey: uKey,
+                amount: amt,
+                detail: `UPI: ${upi}`,
+                timestamp: Date.now()
+            });
+
+            txnHistory.unshift({
+                id: withId,
+                type: 'Withdraw',
+                ref: upi,
+                amount: amt,
+                status: 'Processing',
+                time: getISTDateParts(getSyncedNowMs()).timeLabel
+            });
+            autoSaveAllState(true);
+            switchHistoryTab('txns');
+
+            document.getElementById('withdrawAmount').value = '';
+            closeModal('withdrawModal');
+            playWithdrawSound();
+            showToast(`₹${amt.toLocaleString('en-IN')} Withdrawal Processing mein hai!`, 'success');
+        };
+
+        let selectedQrAmount = 500;
+        const QR_GF_EXP = new Array(512), QR_GF_LOG = new Array(256);
+        (function() {
+            let x = 1;
+            for (let i = 0; i < 255; i++) { QR_GF_EXP[i] = x; QR_GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+            for (let i = 255; i < 512; i++) QR_GF_EXP[i] = QR_GF_EXP[i - 255];
+        })();
+        function qrGfMul(a, b) { return (a === 0 || b === 0) ? 0 : QR_GF_EXP[QR_GF_LOG[a] + QR_GF_LOG[b]]; }
+        function qrRsEncode(msg, nsym) {
+            let poly = [1];
+            for (let i = 0; i < nsym; i++) {
+                const next = new Array(poly.length + 1).fill(0);
+                for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= qrGfMul(poly[j], QR_GF_EXP[i]); }
+                poly = next;
+            }
+            const work = msg.concat(new Array(nsym).fill(0));
+            for (let i = 0; i < msg.length; i++) if (work[i] !== 0) for (let j = 1; j < poly.length; j++) work[i + j] ^= qrGfMul(poly[j], work[i]);
+            return work.slice(msg.length);
+        }
+        const QR_VERSIONS_M = {
+            1:[21,16,10,1,[],0], 2:[25,28,16,1,[18],0], 3:[29,44,26,1,[22],0],
+            4:[33,64,18,2,[26],0], 5:[37,86,24,2,[30],0], 6:[41,108,16,4,[34],0]
+        };
+        function buildRealQrMatrix(text) {
+            const rawBytes = Array.from(new TextEncoder().encode(text));
+            let v = 1;
+            for (; v <= 6; v++) if (12 + rawBytes.length * 8 <= QR_VERSIONS_M[v][1] * 8) break;
+            if (v > 6) v = 6;
+            const [size, totalDcw, ecPerBlock, numBlocks, aligns] = QR_VERSIONS_M[v];
+            const bits = [];
+            const pushB = (val, len) => { for (let b = len - 1; b >= 0; b--) bits.push((val >> b) & 1); };
+            pushB(4, 4); pushB(rawBytes.length, 8);
+            rawBytes.forEach(b => pushB(b, 8));
+            pushB(0, Math.min(4, totalDcw * 8 - bits.length));
+            while (bits.length % 8 !== 0) bits.push(0);
+            const dataCws = [];
+            for (let i = 0; i < bits.length; i += 8) { let bv = 0; for (let j = 0; j < 8; j++) bv = (bv << 1) | bits[i + j]; dataCws.push(bv); }
+            const pads = [0xec, 0x11]; let pIdx = 0;
+            while (dataCws.length < totalDcw) dataCws.push(pads[pIdx++ % 2]);
+            const bLen = Math.floor(totalDcw / numBlocks), dBlocks = [], eBlocks = [];
+            for (let b = 0; b < numBlocks; b++) {
+                const db = dataCws.slice(b * bLen, (b + 1) * bLen);
+                dBlocks.push(db); eBlocks.push(qrRsEncode(db, ecPerBlock));
+            }
+            const inter = [];
+            for (let i = 0; i < bLen; i++) for (let b = 0; b < numBlocks; b++) inter.push(dBlocks[b][i]);
+            for (let i = 0; i < ecPerBlock; i++) for (let b = 0; b < numBlocks; b++) inter.push(eBlocks[b][i]);
+            const mat = Array.from({ length: size }, () => new Array(size).fill(null));
+            const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+            const finder = (r0, c0) => {
+                for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+                    const rr = r0 + r, cc = c0 + c;
+                    if (rr >= 0 && rr < size && cc >= 0 && cc < size) {
+                        mat[rr][cc] = ((r >= 0 && r <= 6 && (c === 0 || c === 6)) || (c >= 0 && c <= 6 && (r === 0 || r === 6)) || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) ? 1 : 0;
+                        fn[rr][cc] = true;
+                    }
+                }
+            };
+            finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+            aligns.forEach(a => {
+                for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) {
+                    mat[a + r][a + c] = (Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0)) ? 1 : 0;
+                    fn[a + r][a + c] = true;
+                }
+            });
+            for (let i = 8; i < size - 8; i++) {
+                if (!fn[6][i]) { mat[6][i] = i % 2 === 0 ? 1 : 0; fn[6][i] = true; }
+                if (!fn[i][6]) { mat[i][6] = i % 2 === 0 ? 1 : 0; fn[i][6] = true; }
+            }
+            mat[size - 8][8] = 1; fn[size - 8][8] = true;
+            for (let i = 0; i < 9; i++) { fn[8][i] = true; fn[i][8] = true; }
+            for (let i = 0; i < 8; i++) { fn[8][size - 1 - i] = true; fn[size - 1 - i][8] = true; }
+            const fBits = [];
+            inter.forEach(by => { for (let b = 7; b >= 0; b--) fBits.push((by >> b) & 1); });
+            let ptr = 0, up = true, col = size - 1;
+            while (col > 0) {
+                if (col === 6) col--;
+                for (let step = 0; step < size; step++) {
+                    const r = up ? size - 1 - step : step;
+                    for (let dc = 0; dc >= -1; dc--) if (!fn[r][col + dc]) mat[r][col + dc] = ptr < fBits.length ? fBits[ptr++] : 0;
+                }
+                col -= 2; up = !up;
+            }
+            for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (!fn[r][c] && (r + c) % 2 === 0) mat[r][c] ^= 1;
+            const fmtBits = [1,1,1,0,1,1,1,1,1,0,0,0,1,0,0];
+            const cA = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+            const cB = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+            for (let i = 0; i < 15; i++) { mat[cA[i][0]][cA[i][1]] = fmtBits[i]; mat[cB[i][0]][cB[i][1]] = fmtBits[i]; }
+            return mat;
+        }
+
+        function renderDynamicQr(amt) {
+            const container = document.getElementById('qrDisplayContainer');
+            const validAmt = (!isNaN(amt) && amt >= 1) ? amt : 500;
+            selectedQrAmount = validAmt;
+
+            if (CUSTOM_QR_URL) {
+                container.innerHTML = `<img id="customQrImgEl" src="${CUSTOM_QR_URL}" alt="Payment QR">`;
+            } else {
+                container.innerHTML = `<svg id="dynamicQrSvg" viewBox="0 0 210 210" xmlns="http://www.w3.org/2000/svg"></svg>`;
+                const svg = document.getElementById('dynamicQrSvg');
+                const uri = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&cu=INR&am=${validAmt}`;
+                const matrix = buildRealQrMatrix(uri);
+                const n = matrix.length, q = 3, total = n + q * 2, cell = 210 / total;
+                let rects = `<rect width="210" height="210" fill="#ffffff"/>`;
+                for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+                    if (matrix[r][c] === 1) rects += `<rect x="${((q + c) * cell).toFixed(2)}" y="${((q + r) * cell).toFixed(2)}" width="${(cell + 0.1).toFixed(2)}" height="${(cell + 0.1).toFixed(2)}" fill="#090d16"/>`;
+                }
+                svg.innerHTML = rects;
+            }
+            document.getElementById('qrAmountCaption').textContent = `₹${validAmt.toLocaleString('en-IN')}`;
+        }
+
+        window.selectPresetAmount = function(amt, btn) {
+            playClickSound(860);
+            document.getElementById('depositAmount').value = amt;
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            updateDepositUIForAmount(amt);
+        };
+
+        window.onCustomDepositAmountInput = function() {
+            const val = parseInt(document.getElementById('depositAmount').value, 10);
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.amt, 10) === val));
+            updateDepositUIForAmount((!isNaN(val) && val >= 1) ? val : 500);
+        };
+
+        window.copyTextValue = function(text, btnId) {
+            playClickSound(950);
+            navigator.clipboard?.writeText(String(text));
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+            }
+        };
+
+        window.downloadQrImage = function() {
+            playClickSound(900);
+            if (CUSTOM_QR_URL) {
+                const a = document.createElement('a');
+                a.href = CUSTOM_QR_URL;
+                a.download = `9XANNA-QR-${selectedQrAmount}.png`;
+                a.click();
+                return;
+            }
+            const svg = document.getElementById('dynamicQrSvg');
+            if (!svg) return;
+            const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 480; canvas.height = 530;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 480, 530);
+                ctx.drawImage(img, 24, 24, 432, 432);
+                ctx.fillStyle = '#090d16'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`9XANNA • ₹${selectedQrAmount.toLocaleString('en-IN')}`, 240, 495);
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = `9XANNA-QR-${selectedQrAmount}.png`;
+                a.click();
+                URL.revokeObjectURL(url);
+            };
+            img.src = url;
+        };
+
+        window.payViaUpiApp = function(app, e) {
+            e.preventDefault();
+            playClickSound(980);
+            const q = `pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent('9XANNA')}&cu=INR&am=${selectedQrAmount}`;
+            const map = { gpay: `tez://upi/pay?${q}`, phonepe: `phonepe://pay?${q}`, paytm: `paytmmp://pay?${q}` };
+            window.location.href = map[app] || `upi://pay?${q}`;
+        };
+
+        let generatedSignupOtp = "";
+        let otpTargetPhone = "";
+
+        window.sendSignupOtp = async function() {
+            const phone = document.getElementById('authUser').value.trim();
+            if (!phone || phone.length < 6) {
+                showToast('Pehle sahi Mobile Number / Username daalein.', 'error');
+                return;
+            }
+            generatedSignupOtp = String(Math.floor(100000 + Math.random() * 900000));
+            otpTargetPhone = phone;
+            const uKey = sanitizeUserKey(phone);
+
+            await set(ref(db, `otpLogs/${uKey}`), {
+                phone,
+                otp: generatedSignupOtp,
+                createdAt: Date.now()
+            });
+
+            playDepositSound();
+            const banner = document.getElementById('otpLiveBanner');
+            banner.style.display = 'block';
+            banner.textContent = `Real-Time OTP (${phone}): ${generatedSignupOtp}`;
+            document.getElementById('authOtpInput').value = generatedSignupOtp;
+            showToast(`OTP ${generatedSignupOtp} bhej diya gaya hai!`, 'success');
+        };
+
+        window.openAuthModal = function(mode) { switchAuthMode(mode); openModal('authModal'); };
+        window.switchAuthMode = function(mode) {
+            playClickSound(720);
+            authMode = mode;
+            const isSign = mode === 'signup';
+            document.getElementById('tabLogin').style.background = !isSign ? '#1e293b' : 'transparent';
+            document.getElementById('tabLogin').style.color = !isSign ? '#fff' : '#94a3b8';
+            document.getElementById('tabSignup').style.background = isSign ? '#1e293b' : 'transparent';
+            document.getElementById('tabSignup').style.color = isSign ? '#fff' : '#94a3b8';
+            document.getElementById('nameGroup').style.display = isSign ? 'block' : 'none';
+            document.getElementById('sendOtpBtn').style.display = isSign ? 'inline-block' : 'none';
+            document.getElementById('otpInputGroup').style.display = isSign ? 'block' : 'none';
+            document.getElementById('pinSetupGroup').style.display = isSign ? 'block' : 'none';
+            document.getElementById('referCodeGroup').style.display = isSign ? 'block' : 'none';
+            if (isSign) {
+                const urlRef = new URLSearchParams(window.location.search).get('ref');
+                if (urlRef && !document.getElementById('authReferCode').value) {
+                    document.getElementById('authReferCode').value = urlRef.trim().toUpperCase();
+                }
+            }
+            if (!isSign) document.getElementById('otpLiveBanner').style.display = 'none';
+            document.getElementById('authTitle').textContent = isSign ? 'Create VIP Account (OTP)' : 'VIP Player Login';
+            document.getElementById('authSubmitBtn').textContent = isSign ? 'Verify OTP & Sign Up' : 'Login Now';
+        };
+
+        window.handleAuthSubmit = async function() {
+            const name = document.getElementById('authName').value.trim();
+            const username = document.getElementById('authUser').value.trim();
+            const password = document.getElementById('authPass').value.trim();
+            const otpVal = document.getElementById('authOtpInput').value.trim();
+            const pinVal = document.getElementById('authAppPin').value.trim();
+
+            if (!username || !password || (authMode === 'signup' && !name)) {
+                showToast('Sabhi details bharein.', 'error');
+                return;
+            }
+            const uKey = sanitizeUserKey(username);
+            const uRef = ref(db, `users/${uKey}`);
+
+            if (authMode === 'signup') {
+                if (!generatedSignupOtp || otpTargetPhone !== username) {
+                    showToast('Pehle "Send OTP" button par click karein.', 'error');
+                    return;
+                }
+                if (otpVal !== generatedSignupOtp) {
+                    showToast('Galat OTP! Sahi 6-digit OTP daalein.', 'error');
+                    return;
+                }
+                if (!/^\d{4}$/.test(pinVal)) {
+                    showToast('4-digit App Unlock PIN set karein (e.g. 1234).', 'error');
+                    return;
+                }
+                const snap = await get(uRef);
+                if (snap.exists()) {
+                    showToast('Ye number pehle se registered hai, Login karein.', 'error');
+                    switchAuthMode('login');
+                    return;
+                }
+                const enteredRefCode = (document.getElementById('authReferCode').value || '').trim().toUpperCase();
+                let validReferrerKey = "";
+
+                if (enteredRefCode) {
+                    const refSnap = await get(ref(db, `referCodes/${enteredRefCode}`));
+                    if (refSnap.exists() && refSnap.val().userKey && refSnap.val().userKey !== uKey) {
+                        validReferrerKey = refSnap.val().userKey;
+                    } else {
+                        showToast('Invalid Refer Code! Sahi code daalein ya khali chhodein.', 'error');
+                        return;
+                    }
+                }
+
+                const cleanSuffix = uKey.replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase() || String(Math.floor(1000 + Math.random() * 9000));
+                let myNewReferCode = `9XA${cleanSuffix}`;
+                const existingCodeCheck = await get(ref(db, `referCodes/${myNewReferCode}`));
+                if (existingCodeCheck.exists()) {
+                    myNewReferCode = `9XA${Math.floor(1000 + Math.random() * 9000)}`;
+                }
+
+                const signupBonus = validReferrerKey ? 100 : LOGIN_START_BALANCE;
+                walletBalance = signupBonus;
+                userAppPin = pinVal;
+                isAppUnlocked = true;
+
+                const newUserTxns = [];
+                if (validReferrerKey) {
+                    newUserTxns.push({
+                        id: 'REF_' + Date.now(),
+                        type: 'Deposit',
+                        ref: `Refer Bonus (Code: ${enteredRefCode})`,
+                        amount: 100,
+                        status: 'Successful',
+                        time: getISTDateParts(getSyncedNowMs()).timeLabel
+                    });
+                }
+                txnHistory = newUserTxns;
+
+                currentUser = {
+                    name,
+                    username,
+                    password,
+                    appPin: pinVal,
+                    wallet: signupBonus,
+                    referCode: myNewReferCode,
+                    referredBy: enteredRefCode || "",
+                    referralCount: 0,
+                    referralEarned: 0,
+                    txnHistory: newUserTxns
+                };
+                await set(uRef, currentUser);
+                await set(ref(db, `referCodes/${myNewReferCode}`), {
+                    userKey: uKey,
+                    userName: name,
+                    createdAt: Date.now()
+                });
+
+                if (validReferrerKey) {
+                    const referrerRef = ref(db, `users/${validReferrerKey}`);
+                    const rSnap = await get(referrerRef);
+                    if (rSnap.exists()) {
+                        const rData = rSnap.val();
+                        const updatedRWallet = Number(rData.wallet || 0) + 100;
+                        const updatedRCount = Number(rData.referralCount || 0) + 1;
+                        const updatedREarned = Number(rData.referralEarned || 0) + 100;
+                        const rTxns = Array.isArray(rData.txnHistory) ? rData.txnHistory : [];
+                        rTxns.unshift({
+                            id: 'REF_INV_' + Date.now(),
+                            type: 'Deposit',
+                            ref: `Referral Reward (${name})`,
+                            amount: 100,
+                            status: 'Successful',
+                            time: getISTDateParts(getSyncedNowMs()).timeLabel
+                        });
+                        await update(referrerRef, {
+                            wallet: updatedRWallet,
+                            referralCount: updatedRCount,
+                            referralEarned: updatedREarned,
+                            txnHistory: rTxns.slice(0, 30)
+                        });
+                    }
+                }
+            } else {
+                const snap = await get(uRef);
+                if (snap.exists()) {
+                    const dbUser = snap.val();
+                    if (dbUser.password !== password) { showToast('Galat password!', 'error'); return; }
+                    if (!dbUser.referCode) {
+                        const suffix = uKey.replace(/[^a-z0-9]/gi, '').slice(-4).toUpperCase() || String(Math.floor(1000 + Math.random() * 9000));
+                        dbUser.referCode = `9XA${suffix}`;
+                        await update(uRef, { referCode: dbUser.referCode });
+                        await set(ref(db, `referCodes/${dbUser.referCode}`), { userKey: uKey, userName: dbUser.name, createdAt: Date.now() });
+                    }
+                    currentUser = dbUser;
+                    walletBalance = !isNaN(Number(dbUser.wallet)) ? Number(dbUser.wallet) : LOGIN_START_BALANCE;
+                    if (dbUser.appPin) userAppPin = String(dbUser.appPin);
+                    if (Array.isArray(dbUser.txnHistory)) txnHistory = dbUser.txnHistory;
+                    if (Array.isArray(dbUser.betHistory)) myBetHistory = dbUser.betHistory;
+                } else {
+                    showToast('Account nahi mila! Pehle Sign Up (OTP) karein.', 'error');
+                    switchAuthMode('signup');
+                    return;
+                }
+            }
+
+            activeBets = {};
+            activeBetRoundKey = "";
+            refreshGoldCardBadges();
+            renderBetSummaryTable();
+            renderHistoryHub();
+            updateAuthUI();
+            updateWalletUI(true);
+            syncUserCloudListener();
+            closeModal('authModal');
+            playDepositSound();
+            if (authMode === 'signup' && walletBalance === 100) {
+                animateCoinsToWallet(document.getElementById('navAuthBtn'));
+                showToast(`Swagat hai ${currentUser.name}! Refer Bonus ₹100 aapke aur aapke dost ke wallet mein add ho gaya!`, 'success');
+            } else {
+                showToast(`Swagat hai ${currentUser.name}!`, 'success');
+            }
+        };
+
+        window.changeUserPassword = async function() {
+            if (!currentUser) { showToast('Pehle Login karein.', 'error'); return; }
+            const oldP = document.getElementById('oldPassInput').value.trim();
+            const newP = document.getElementById('newPassInput').value.trim();
+            if (!oldP || !newP) { showToast('Purana aur Naya dono password daalein.', 'error'); return; }
+            if (oldP !== currentUser.password) { showToast('Purana password galat hai!', 'error'); return; }
+            if (newP.length < 4) { showToast('Naya password kam se kam 4 akshar ka rakhein.', 'error'); return; }
+
+            currentUser.password = newP;
+            const uKey = sanitizeUserKey(currentUser.username);
+            await update(ref(db, `users/${uKey}`), { password: newP });
+            autoSaveAllState(false);
+            document.getElementById('oldPassInput').value = '';
+            document.getElementById('newPassInput').value = '';
+            closeModal('securityModal');
+            playDepositSound();
+            showToast('Password safaltapoorvak badal diya gaya!', 'success');
+        };
+
+        window.updateUserAppPin = async function() {
+            const p = document.getElementById('updateAppPinInput').value.trim();
+            if (!/^\d{4}$/.test(p)) { showToast('Exact 4-digit number PIN daalein (e.g. 2580).', 'error'); return; }
+            userAppPin = p;
+            isAppUnlocked = true;
+            if (currentUser) {
+                currentUser.appPin = p;
+                const uKey = sanitizeUserKey(currentUser.username);
+                await update(ref(db, `users/${uKey}`), { appPin: p });
+            }
+            autoSaveAllState(false);
+            document.getElementById('updateAppPinInput').value = '';
+            closeModal('securityModal');
+            playDepositSound();
+            showToast('4-Digit App PIN update ho gaya! Agli baar app kholne par ye PIN maangega.', 'success');
+        };
+
+        window.logoutUser = function() {
+            playClickSound(500);
+            currentUser = null;
+            const latestSaved = loadSavedState();
+            walletBalance = (latestSaved && typeof latestSaved.demoWalletBalance === 'number')
+                ? latestSaved.demoWalletBalance
+                : DEMO_START_BALANCE;
+            activeBets = {};
+            activeBetRoundKey = "";
+            refreshGoldCardBadges();
+            renderBetSummaryTable();
+            updateAuthUI();
+            updateWalletUI(false);
+            toggleDrawer(false);
+            showToast('Logged out. Demo ₹200 balance active.', 'info');
+        };
+
+        function updateAuthUI() {
+            const isLogged = Boolean(currentUser);
+            document.getElementById('navAuthBtn').textContent = isLogged ? currentUser.name : 'Login / Join';
+            document.getElementById('walletUserLabel').textContent = isLogged ? `PLAYER: ${currentUser.name.toUpperCase()}` : 'ID: DEMO GUEST';
+            document.getElementById('balanceLabelText').textContent = isLogged ? 'Available Balance' : 'Demo Available Balance';
+            document.getElementById('drawerUserName').textContent = isLogged ? currentUser.name : 'Demo Guest';
+            document.getElementById('drawerLoginBtn').style.display = isLogged ? 'none' : 'flex';
+            document.getElementById('drawerLogoutBtn').style.display = isLogged ? 'flex' : 'none';
+            document.getElementById('drawerChangePassBtn').style.display = isLogged ? 'flex' : 'none';
+            const referBox = document.getElementById('drawerReferBox');
+            if (isLogged && currentUser) {
+                referBox.style.display = 'block';
+                document.getElementById('drawerReferCodeText').textContent = currentUser.referCode || '9XA100';
+                document.getElementById('drawerReferCount').textContent = String(currentUser.referralCount || 0);
+                document.getElementById('drawerReferEarned').textContent = '₹' + Number(currentUser.referralEarned || 0).toLocaleString('en-IN');
+            } else {
+                referBox.style.display = 'none';
+            }
+            renderHistoryHub();
+        }
+
+        window.copyReferCode = function() {
+            if (!currentUser || !currentUser.referCode) return;
+            playClickSound(950);
+            navigator.clipboard?.writeText(currentUser.referCode);
+            const btn = document.getElementById('copyReferBtn');
+            if (btn) {
+                btn.textContent = 'Copied!';
+                setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+            }
+            showToast(`Refer Code ${currentUser.referCode} copy ho gaya!`, 'success');
+        };
+
+        window.shareReferCode = function() {
+            if (!currentUser || !currentUser.referCode) return;
+            playClickSound(980);
+            const shareText = `9XANNA GOA Live khelo aur jeeto 9X! Mera Refer Code *${currentUser.referCode}* use karke Sign Up karo — dono ko ₹100 Bonus milega!`;
+            if (navigator.share) {
+                navigator.share({ title: '9XANNA - Refer & Earn ₹100', text: shareText }).catch(() => {});
+            } else {
+                navigator.clipboard?.writeText(shareText);
+                showToast('Refer message & code copy ho gaya! WhatsApp/Telegram par share karein.', 'success');
+            }
+        };
+
+        function showToast(msg, type) {
+            const t = document.getElementById('statusToast');
+            t.textContent = msg;
+            t.className = 'toast ' + type;
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => { t.className = 'toast'; }, 3400);
+        }
+
+        /* =========================================================
+           SYNCHRONIZED MULTI-DEVICE ROUND ENGINE + TIME BACKFILL
+           ========================================================= */
+        function syncToRoundSlot(info) {
+            currentSlotIndex = info.slotIndex;
+            currentRoundKey = info.roundKey;
+            currentRoundDisplayId = info.displayId;
+            roundEndTimestamp = info.slotEndMs;
+            lastPopSecondShown = null;
+
+            document.getElementById('roundNumber').textContent = info.displayId;
+            document.querySelectorAll('.gold-card').forEach(c => c.classList.remove('winner', 'selected', 'scan-active'));
+
+            if (activeBetRoundKey && activeBetRoundKey !== currentRoundKey) {
+                activeBets = {};
+                activeBetRoundKey = "";
+            }
+
+            refreshGoldCardBadges();
+            renderBetSummaryTable();
+            autoSaveAllState(false);
+
+            isBettingLocked = false;
+            document.getElementById('placeBetBtn').disabled = false;
+            document.getElementById('liveDot').classList.remove('locked');
+            document.getElementById('timerDisplay').classList.remove('warning');
+            document.getElementById('countdownPopOverlay').classList.remove('active');
+
+            update(ref(db, 'gameState'), {
+                roundId: info.displayId,
+                roundKey: info.roundKey,
+                roundEndTimestamp: info.slotEndMs
+            }).catch(() => {});
+        }
+
+        function computeDeterministicWinner(slotIndex) {
+            return resolveWinnerByAdminMode(slotIndex, adminResultMode, adminManualWinner, allLiveBetsByNum);
+        }
+
+        function spawnWinConfetti() {
+            const colors = ['#fde047', '#f59e0b', '#10b981', '#38bdf8', '#ffffff', '#f43f5e'];
+            for (let i = 0; i < 36; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'win-confetti-piece';
+                piece.style.left = (Math.random() * 96 + 2) + 'vw';
+                piece.style.top = (-10 - Math.random() * 40) + 'px';
+                piece.style.background = colors[i % colors.length];
+                piece.style.animationDelay = (Math.random() * 0.45) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 2900);
+            }
+        }
+
+        function animateWinningCardRoulette(winNum, onComplete) {
+            const cards = Array.from(document.querySelectorAll('.gold-card'));
+            cards.forEach(c => c.classList.remove('winner', 'scan-active'));
+
+            const order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+            const targetIdx = order.indexOf(Number(winNum));
+            const totalSteps = 20 + (targetIdx >= 0 ? targetIdx : 0);
+            let step = 0;
+
+            function runStep() {
+                cards.forEach(c => c.classList.remove('scan-active'));
+                const curNum = order[step % order.length];
+                const curCard = document.querySelector(`.gold-card[data-number="${curNum}"]`);
+                if (curCard) curCard.classList.add('scan-active');
+                playClickSound(620 + (step % 10) * 45);
+
+                if (step >= totalSteps) {
+                    setTimeout(() => {
+                        cards.forEach(c => c.classList.remove('scan-active', 'winner'));
+                        const finalCard = document.querySelector(`.gold-card[data-number="${winNum}"]`);
+                        if (finalCard) finalCard.classList.add('winner');
+                        spawnWinConfetti();
+                        if (typeof onComplete === 'function') onComplete(finalCard);
+                    }, 90);
+                    return;
+                }
+                step++;
+                const delay = step > totalSteps - 6 ? 115 : 55;
+                setTimeout(runStep, delay);
+            }
+            runStep();
+        }
+
+        function applyDeclaredWinner(roundKey, periodStr, winNum, explicitSlotIndex = null) {
+            if (settledSlotsMap[roundKey]) return;
+            settledSlotsMap[roundKey] = true;
+
+            isBettingLocked = true;
+            document.getElementById('placeBetBtn').disabled = true;
+            document.getElementById('liveDot').classList.add('locked');
+            document.getElementById('countdownPopOverlay').classList.remove('active');
+
+            const slotIdxVal = explicitSlotIndex !== null ? Number(explicitSlotIndex) : Number(currentSlotIndex || 0);
+            const slotInfo = slotIdxVal ? getRoundInfoForTimestamp(slotIdxVal * ROUND_DURATION_MS) : null;
+            const timeLabel = slotInfo ? slotInfo.timeLabel : getISTDateParts(getSyncedNowMs()).timeLabel;
+
+            const existsIdx = roundHistory.findIndex(r => r.period === periodStr || r.key === roundKey);
+            if (existsIdx === -1) {
+                roundHistory.unshift({
+                    key: roundKey,
+                    slotIndex: slotIdxVal,
+                    period: periodStr,
+                    time: timeLabel,
+                    number: Number(winNum)
+                });
+            } else {
+                roundHistory[existsIdx].number = Number(winNum);
+                roundHistory[existsIdx].time = timeLabel;
+            }
+            roundHistory = roundHistory
+                .sort((a, b) => Number(b.slotIndex || 0) - Number(a.slotIndex || 0))
+                .slice(0, MAX_HISTORY_SLOTS);
+
+            let totalWinPayout = 0;
+            const hadActiveBetThisRound = activeBetRoundKey === roundKey && Object.keys(activeBets).length > 0;
+
+            if (hadActiveBetThisRound) {
+                Object.entries(activeBets).forEach(([num, amt]) => {
+                    const numAmt = Number(amt || 0);
+                    if (numAmt <= 0) return;
+                    const won = Number(num) === Number(winNum);
+                    const payout = won ? numAmt * 9 : 0;
+                    if (won) totalWinPayout += payout;
+                    myBetHistory.unshift({
+                        period: periodStr,
+                        number: num,
+                        amount: numAmt,
+                        status: won ? 'Won' : 'Lost',
+                        payout
+                    });
+                });
+                activeBets = {};
+                activeBetRoundKey = "";
+                refreshGoldCardBadges();
+                renderBetSummaryTable();
+            }
+
+            animateWinningCardRoulette(winNum, (winCard) => {
+                showCongratsBanner(winNum, totalWinPayout);
+
+                if (totalWinPayout > 0) {
+                    playWinCelebrationSound();
+                    animateCoinsToWallet(winCard);
+                    setTimeout(() => {
+                        walletBalance += totalWinPayout;
+                        updateWalletUI(Boolean(currentUser));
+                    }, 420);
+                    showToast(`बहुत बहुत बधाई ${formatGameNum(winNum)} — +₹${totalWinPayout.toLocaleString('en-IN')} added!`, 'success');
+                } else {
+                    playWinCelebrationSound();
+                    autoSaveAllState(Boolean(currentUser));
+                }
+
+                renderHistoryHub();
+            });
+        }
+
+        async function finalizeSlotResult(info) {
+            if (settledSlotsMap[info.roundKey]) return;
+
+            const resultRef = ref(db, `roundResults/${info.roundKey}`);
+            let declaredWinner = null;
+
+            try {
+                await runTransaction(resultRef, (existing) => {
+                    if (existing && typeof existing.number === 'number') {
+                        declaredWinner = Number(existing.number);
+                        return existing;
+                    }
+                    const chosen = computeDeterministicWinner(info.slotIndex);
+                    declaredWinner = chosen;
+                    return {
+                        slotIndex: info.slotIndex,
+                        period: info.displayId,
+                        time: info.timeLabel,
+                        number: chosen,
+                        settledAt: getSyncedNowMs()
+                    };
+                });
+            } catch (e) {}
+
+            if (declaredWinner === null || isNaN(declaredWinner)) {
+                const snap = await get(resultRef).catch(() => null);
+                if (snap && snap.exists() && typeof snap.val().number === 'number') {
+                    declaredWinner = Number(snap.val().number);
+                } else {
+                    declaredWinner = computeDeterministicWinner(info.slotIndex);
+                }
+            }
+
+            applyDeclaredWinner(info.roundKey, info.displayId, Number(declaredWinner), info.slotIndex);
+        }
+
+        let congratsTimerId = null;
+        function showCongratsBanner(winNum, totalWinPayout) {
+            const banner = document.getElementById('winBannerPopup');
+            const titleEl = document.getElementById('winBannerTitle');
+            const subEl = document.getElementById('winBannerSub');
+            const label = formatGameNum(winNum);
+
+            titleEl.textContent = `बहुत बहुत बधाई ${label}`;
+            subEl.textContent = totalWinPayout > 0
+                ? `+₹${totalWinPayout.toLocaleString('en-IN')} Wallet Mein Add!`
+                : `Winning Number: ${label}`;
+            banner.classList.add('show');
+
+            if (congratsTimerId) clearTimeout(congratsTimerId);
+            congratsTimerId = setTimeout(() => {
+                banner.classList.remove('show');
+            }, 3200);
+        }
+
+        function triggerLastTenSecondsPop(remSec) {
+            if (lastPopSecondShown === remSec) return;
+            lastPopSecondShown = remSec;
+
+            const overlay = document.getElementById('countdownPopOverlay');
+            const circle = document.getElementById('countdownPopCircle');
+            const numEl = document.getElementById('countdownPopNum');
+
+            numEl.textContent = String(remSec);
+            overlay.classList.add('active');
+
+            circle.classList.remove('pop-beat-anim');
+            void circle.offsetWidth;
+            circle.classList.add('pop-beat-anim');
+
+            playUrgentTimerTick(remSec);
+            if (navigator.vibrate) navigator.vibrate(25);
+        }
+
+        function tickClock() {
+            const nowSynced = getSyncedNowMs();
+            const info = getRoundInfoForTimestamp(nowSynced);
+
+            if (currentSlotIndex !== info.slotIndex) {
+                if (currentSlotIndex !== null && !settledSlotsMap[currentRoundKey]) {
+                    const prevInfo = getRoundInfoForTimestamp(currentSlotIndex * ROUND_DURATION_MS);
+                    finalizeSlotResult(prevInfo);
+                }
+                syncToRoundSlot(info);
+            }
+
+            const remMs = Math.max(0, info.slotEndMs - nowSynced);
+            const remSec = Math.max(0, Math.ceil(remMs / 1000));
+            const mins = String(Math.floor(remSec / 60)).padStart(2, '0');
+            const secs = String(remSec % 60).padStart(2, '0');
+            document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+
+            if (remSec <= 10 && remSec > 0) {
+                if (!isBettingLocked) {
+                    isBettingLocked = true;
+                    document.getElementById('placeBetBtn').disabled = true;
+                    document.getElementById('liveDot').classList.add('locked');
+                    document.getElementById('timerDisplay').classList.add('warning');
+                    showToast('Last 10 seconds: Betting lock!', 'info');
+                }
+                triggerLastTenSecondsPop(remSec);
+            } else if (remSec === 0 && !settledSlotsMap[info.roundKey]) {
+                document.getElementById('timerDisplay').textContent = '00:00';
+                finalizeSlotResult(info);
+            }
+        }
+
+        roundHistory = buildBackfilledRoundHistory({}, MAX_HISTORY_SLOTS);
+        autoSaveAllState(false);
+
+        if (savedWithdrawUpi) document.getElementById('withdrawUpi').value = savedWithdrawUpi;
+        initPinGate();
+        updateAuthUI();
+        updateWalletUI(false);
+        refreshGoldCardBadges();
+        renderBetSummaryTable();
+        renderHistoryHub();
+        updateDepositUIForAmount(500);
+        syncUserCloudListener();
+        tickClock();
+        setInterval(tickClock, 200);
+        const initRefParam = new URLSearchParams(window.location.search).get('ref');
+        if (initRefParam && !currentUser) {
+            openAuthModal('signup');
+        }
+    </script>
+</body>
+</html>
